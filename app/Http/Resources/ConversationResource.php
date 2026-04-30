@@ -57,6 +57,7 @@ class ConversationResource extends JsonResource
                     ],
                 ];
             }),
+            'unread_messages_count' => $this->unread_messages_count,
             'last_message_at' => $this->last_message_at,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
