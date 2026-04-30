@@ -49,7 +49,9 @@ class CommandeResource extends JsonResource
                 return TransactionResource::collection($this->transactions);
             }),
             'conversation' => $this->whenLoaded('conversation', function () {
-                return new ConversationResource($this->conversation);
+                return [
+                    'id' => $this->conversation?->id,
+                ];
             }),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
