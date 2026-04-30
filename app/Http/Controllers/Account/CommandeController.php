@@ -34,33 +34,15 @@ class CommandeController extends Controller
         // Recupere l'utilisateur connecte
         $user = $request->user();
         // Recupere les commandes ou l'utilisateur est client ou freelance
-        $commandes = Commande::with(['client', 'freelance', 'service.fichierPrincipale'])
+        $commandes = Commande::with(['conversation', 'client', 'freelance', 'service.fichierPrincipale'])
             ->where(function ($query) use ($user) {
                 $query->where('client_id', $user->id)->orWhere('freelance_id', $user->id);
             })
-            ->orderByDesc('created_at')
+            ->orderByDesc('updated_at')
             ->get();
         // Retourne la liste des commandes
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'commandes' => CommandeResource::collection($commandes),
-        ]);
-    }
-    /**
-     * Affiche une commande precise si l'utilisateur y participe
-     */
-    public function show(Request $request, Commande $commande)
-    {
-        // Recupere l'utilisateur connecte
-        $user = $request->user();
-        // Verifie que l'utilisateur appartient a la commande
-        if ($commande->client_id !== $user->id && $commande->freelance_id !== $user->id) {
-            return ApiResponse::send(ApiCodes::FORBIDDEN, 403);
-        }
-        // Charge les relations utiles pour l'affichage
-        $commande->load(['client', 'freelance', 'service.fichierPrincipale', 'transactions']);
-        // Retourne la commande
-        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
-            'commande' => new CommandeResource($commande),
         ]);
     }
     /**
