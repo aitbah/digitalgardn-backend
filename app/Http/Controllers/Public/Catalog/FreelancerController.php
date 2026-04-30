@@ -27,15 +27,15 @@ class FreelancerController extends Controller
         if ($user->role !== UserRoleState::FREELANCE || $user->status !== UserStatusState::ACTIF) {
             return ApiResponse::send(ApiCodes::NOT_FOUND, 404);
         }
-
+        // Charger les relations necessaires
         $user->load(['profil', 'competences' => fn($query) => $query->where('est_active', true)]);
-
-        $services = Service::with(['fichierPrincipale', 'categories', 'competences'])
+        // Recuperer les services publies
+        $services = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
             ->where('user_id', $user->id)
             ->where('statut', ServiceStatusState::PUBLIE)
             ->latest('created_at')
             ->get();
-
+        // Retourner les donnees du freelance et de ses services publies
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'freelancer' => new FreelancerResource($user),
             'services' => ServiceResource::collection($services),
