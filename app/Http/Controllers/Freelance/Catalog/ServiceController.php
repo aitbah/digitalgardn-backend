@@ -29,7 +29,7 @@ class ServiceController extends Controller
         // Recupere le freelance connecte
         $user = $request->user();
         // Recupere tous ses services avec leur fichier principale
-        $services = Service::with('fichierPrincipale')->where('user_id', $user->id)->orderByDesc('updated_at')->get();
+        $services = Service::with(['fichierPrincipale', 'user'])->where('user_id', $user->id)->orderByDesc('updated_at')->get();
         // Retourner la liste
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['services' => ServiceResource::collection($services)]);
     }
