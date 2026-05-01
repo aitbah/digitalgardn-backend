@@ -108,6 +108,13 @@ class User extends Authenticatable
         return $this->hasMany(Message::class, 'sender_id');
     }
     /**
+     * Relation : un utilisateur possede plusieurs avis
+     */
+    public function avis()
+    {
+        return $this->hasMany(Avis::class);
+    }
+    /**
      * Ajoute automatiquement l'attribut 'avatar_url' au JSON du modele
      *
      * Remarque : chaque nom inscrit dans $appends doit avoir un accessor correspondant
