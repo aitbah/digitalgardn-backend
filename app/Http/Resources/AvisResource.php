@@ -18,12 +18,15 @@ class AvisResource extends JsonResource
             'id' => $this->id,
             'note' => $this->note,
             'commentaire' => $this->commentaire,
-            'client' => [
-                'id' => $this->client->id,
-                'name' => $this->client->name,
-                'username' => $this->client->username,
-                'avatar_url' => $this->client->avatar_url,
-            ],
+            'client' => $this->whenLoaded('client', function () {
+                return [
+                    'id' => $this->client->id,
+                    'name' => $this->client->name,
+                    'username' => $this->client->username,
+                    'avatar_url' => $this->client->avatar_url,
+                    'role' => $this->client->role,
+                ];
+            }),
             'created_at' => $this->created_at,
         ];
     }
