@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Model: Commande
+ * Table: commandes
+ */
 class Commande extends Model
 {
     // Champs pouvant etre remplis en masse
@@ -49,5 +53,12 @@ class Commande extends Model
     public function conversation()
     {
         return $this->hasOne(Conversation::class);
+    }
+    /**
+     * Rolation : une commande a un avis
+     */
+    public function avis()
+    {
+        return $this->hasOne(Avis::class);
     }
 }

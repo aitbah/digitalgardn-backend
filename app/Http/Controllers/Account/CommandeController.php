@@ -204,6 +204,8 @@ class CommandeController extends Controller
             'type' => TransactionTypeState::GAIN,
             'montant' => $commande->montant,
         ]);
+        // Incremente le nombre de ventes pour le service via sa relation
+        $commande->service()->increment('ventes');
     }
     /**
      * Rembourse le client apres annulee

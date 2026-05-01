@@ -41,21 +41,7 @@ class ConversationResource extends JsonResource
                 return new MessageResource($this->latestMessage);
             }),
             'commande' => $this->whenLoaded('commande', function () {
-                return [
-                    'id' => $this->commande?->id,
-                    'statut' => $this->commande?->statut,
-                    'montant' => $this->commande?->montant,
-                    'revisions_utilisees' => $this->commande?->revisions_utilisees,
-                    'date_livraison' => $this->commande?->date_livraison,
-                    'service' => [
-                        'id' => $this->commande?->service?->id,
-                        'user_id' => $this->commande?->service?->user_id,
-                        'titre' => $this->commande?->service?->titre,
-                        'slug' => $this->commande?->service?->slug,
-                        'prix_base' => $this->commande?->service?->prix_base,
-                        'revisions' => $this->commande?->service?->revisions,
-                    ],
-                ];
+                return new CommandeResource($this->commande);
             }),
             'unread_messages_count' => $this->unread_messages_count,
             'last_message_at' => $this->last_message_at,

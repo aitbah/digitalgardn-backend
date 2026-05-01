@@ -25,7 +25,7 @@ class ConversationController extends Controller
         // Recupere ses conversations avec les utilisateurs lies et le dernier message
         // - Si l'utilisateur est le sender, affiche toujours
         // - Si l'utilisateur est le receiver, affiche seulement s'il y a au moins un message
-        $conversations = Conversation::with(['sender', 'receiver', 'latestMessage.sender', 'commande.service'])
+        $conversations = Conversation::with(['sender', 'receiver', 'latestMessage.sender', 'commande.service', 'commande.avis'])
             ->withCount([
                 'messages as unread_messages_count' => function ($query) use ($user) {
                     $query->whereNull('read_at')->where('sender_id', '!=', $user->id);
@@ -37,8 +37,8 @@ class ConversationController extends Controller
                     ->where('sender_id', $user->id)
                     // Cas 2: L'utilisateur est le receiver ET il y a des messages
                     ->orWhere(function ($q) use ($user) {
-                        $q->where('receiver_id', $user->id)->whereHas('messages');
-                    });
+                    $q->where('receiver_id', $user->id)->whereHas('messages');
+                });
             })
             ->orderByDesc('last_message_at')
             ->orderByDesc('updated_at')

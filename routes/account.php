@@ -7,6 +7,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\CommandeController;
+use App\Http\Controllers\Account\AvisController;
 use App\Http\Controllers\Account\PortefeuilleController;
 use App\Constants\TableStates\UserRoleState;
 
@@ -57,14 +58,23 @@ Route::prefix('portefeuille')
  * Routes liees aux commandes de l'utilisateur connecte
  */
 Route::prefix('commandes')
-    ->controller(CommandeController::class)
     ->group(function () {
-        // Liste les commandes ou l'utilisateur est implique
-        Route::get('', 'index');
-        // Cree une nouvelle commande pour un service
-        Route::post('', 'store');
-        // Met a jour le statut d'une commande
-        Route::patch('{commande}/status', 'updateStatus');
-        // Affiche une commande precise
-        Route::get('{commande}', 'show');
+        // Routes gerees par CommandeController
+        Route::controller(CommandeController::class)
+            ->group(function () {
+            // Liste les commandes ou l'utilisateur est implique
+            Route::get('', 'index');
+            // Cree une nouvelle commande pour un service
+            Route::post('', 'store');
+            // Met a jour le statut d'une commande
+            Route::patch('{commande}/status', 'updateStatus');
+            // Affiche une commande precise
+            Route::get('{commande}', 'show');
+        });
+        // Routes gerees par AvisController
+        Route::controller(AvisController::class)
+            ->group(function () {
+            // Cree un avis pour une commande
+            Route::post('{commande}/avis', 'store');
+        });
     });

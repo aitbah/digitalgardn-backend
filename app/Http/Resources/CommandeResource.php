@@ -26,6 +26,7 @@ class CommandeResource extends JsonResource
             'statut' => $this->statut,
             'instructions' => $this->instructions,
             'date_livraison' => $this->date_livraison,
+            'revisions_utilisees' => $this->revisions_utilisees,
             'client' => $this->whenLoaded('client', function () {
                 return [
                     'id' => $this->client?->id,
@@ -52,6 +53,9 @@ class CommandeResource extends JsonResource
                 return [
                     'id' => $this->conversation?->id,
                 ];
+            }),
+            'avis' => $this->whenLoaded('avis', function () {
+                return new AvisResource($this->avis);
             }),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
