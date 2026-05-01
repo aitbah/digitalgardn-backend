@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Freelance\Catalog;
+namespace App\Http\Controllers\Freelance;
 
 use App\Constants\TableStates\ServiceStatusState;
 use App\Helpers\ApiCodes;

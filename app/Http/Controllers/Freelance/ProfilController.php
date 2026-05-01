@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Freelance\Profil;
+namespace App\Http\Controllers\Freelance;
 
 use App\Helpers\ApiCodes;
 use App\Helpers\ApiResponse;
