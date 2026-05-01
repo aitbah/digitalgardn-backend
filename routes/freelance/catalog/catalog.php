@@ -5,7 +5,7 @@
 #--------------------------------------------------
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Freelance\Catalog\ServiceController;
+use App\Http\Controllers\Freelance\ServiceController;
 
 /**
  * Gestion des services

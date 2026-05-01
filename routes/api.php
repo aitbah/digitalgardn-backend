@@ -30,10 +30,12 @@ Route::middleware(['auth:sanctum', 'activity'])->group(function () {
          * Routes reservees aux freelances uniquement
          */
         Route::middleware('role:' . UserRoleState::FREELANCE)->group(function () {
+            // Inclusion des routes du tableau de bord
+            require __DIR__ . '/freelance/dashboard.php';
             // Inclusion des routes de gestion du profil
-            require __DIR__ . '/freelance/profil/profil.php';
+            require __DIR__ . '/freelance/profil.php';
             // Inclusion des routes de gestion des services
-            require __DIR__ . '/freelance/catalog/catalog.php';
+            require __DIR__ . '/freelance/catalog.php';
         });
     });
 });
