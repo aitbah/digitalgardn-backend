@@ -5,6 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Model: Transaction
+ * Table: transactions
+ */
 class Transaction extends Model
 {
     // Le schema contient created_at uniquement (pas de updated_at)

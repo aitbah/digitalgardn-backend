@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Model: Portefeuille
+ * Table: portefeuilles
+ */
 class Portefeuille extends Model
 {
     // Champs pouvant etre remplis en masse
