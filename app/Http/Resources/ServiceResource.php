@@ -25,6 +25,8 @@ class ServiceResource extends JsonResource
             'statut' => $this->statut,
             'ventes' => $this->ventes,
             'note_moyenne' => $this->note_moyenne,
+            'nombre_avis' => $this->nombre_avis,
+            'user_id' => $this->user_id,
             'user' => $this->whenLoaded('user', function () {
                 return $this->user->only(['id', 'name', 'username', 'avatar_url']);
             }),
