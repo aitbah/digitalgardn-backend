@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Controllers\Account;
+
+use App\Helpers\ApiCodes;
+use App\Helpers\ApiResponse;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Account\StoreAvisRequest;
+use App\Http\Resources\AvisResource;
+use App\Models\Avis;
+use App\Models\Commande;
+use App\Constants\TableStates\CommandeStatusState;
+
+/**
+ * Gestion des avis laisses par les clients sur les commandes terminees
+ */
+class AvisController extends Controller
+{
+    /**
+     * Cree un avis pour une commande terminee
+     */
+    public function store(StoreAvisRequest $request, Commande $commande)
+    {
+        $user = $request->user();
+        // Recupere les donnees validees
+        $data = $request->validated();
+        // Verifie que l'utilisateur est le client de la commande
+        if ($commande->client_id !== $user->id) {
+            return ApiResponse::send(ApiCodes::FORBIDDEN, 403);
+        }
+        // Verifie que la commande est terminee
+        if ($commande->statut !== CommandeStatusState::TERMINEE) {
+            return ApiResponse::send(ApiCodes::BAD_REQUEST, 400);
+        }
+        // Verifie qu'un avis n'existe pas deja pour cette commande
+        if ($commande->avis()->exists()) {
+            return ApiResponse::send(ApiCodes::BAD_REQUEST, 400);
+        }
+        // Cree l'avis
+        $avis = Avis::create([
+            'commande_id' => $commande->id,
+            'client_id' => $user->id,
+            'freelance_id' => $commande->freelance_id,
+            'service_id' => $commande->service_id,
+            'note' => $data['note'],
+            'commentaire' => $data['commentaire'] ?? null,
+        ]);
+        // Met a jour la note moyenne et le nombre d'avis du service
+        $moyenne = Avis::where('service_id', $commande->service_id)->avg('note');
+        $nombre_avis = Avis::where('service_id', $commande->service_id)->count();
+        $commande->service()->update([
+            'note_moyenne' => round($moyenne, 2),
+            'nombre_avis' => $nombre_avis,
+        ]);
+        // Retourne l'avis cree (charge la relation client)
+        return ApiResponse::send(ApiCodes::SUCCESS, 201, ['avis' => new AvisResource($avis)]);
+    }
+}
