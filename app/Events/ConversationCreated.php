@@ -47,10 +47,7 @@ class ConversationCreated implements ShouldBroadcastNow
     public function broadcastWith(): array
     {
         return [
-            'conversation_id' => $this->conversation->id,
-            'sender_id' => $this->conversation->sender_id,
-            'receiver_id' => $this->conversation->receiver_id,
-            'created_at' => $this->conversation->created_at,
+            'commande_id' => $this->conversation->commande_id,
         ];
     }
 }

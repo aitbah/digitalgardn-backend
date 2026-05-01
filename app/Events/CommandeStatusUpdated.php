@@ -37,7 +37,7 @@ class CommandeStatusUpdated implements ShouldBroadcastNow
      */
     public function broadcastAs(): string
     {
-        return 'status.updated';
+        return 'commande.status.updated';
     }
     /**
      * Payload envoye aux deux participants
