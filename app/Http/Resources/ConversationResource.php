@@ -27,6 +27,7 @@ class ConversationResource extends JsonResource
                     'name' => $this->sender?->name,
                     'username' => $this->sender?->username,
                     'avatar_url' => $this->sender?->avatar_url,
+                    'role' => $this->sender?->role,
                 ];
             }),
             'receiver' => $this->whenLoaded('receiver', function () {
@@ -35,6 +36,7 @@ class ConversationResource extends JsonResource
                     'name' => $this->receiver?->name,
                     'username' => $this->receiver?->username,
                     'avatar_url' => $this->receiver?->avatar_url,
+                    'role' => $this->receiver?->role,
                 ];
             }),
             'latest_message' => $this->whenLoaded('latestMessage', function () {
