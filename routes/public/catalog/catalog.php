@@ -30,6 +30,8 @@ Route::prefix('services')
     ->group(function () {
         // Liste tous les services
         Route::get('', 'index');
+        // Affiche les avis d'un service specifique
+        Route::get('{service:slug}/avis', 'avis');
         // Affiche un service specifique
         Route::get('{service:slug}', 'show');
     });
