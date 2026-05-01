@@ -8,6 +8,7 @@ use App\Helpers\ApiCodes;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ServiceResource;
+use App\Http\Resources\AvisResource;
 use App\Models\Service;
 
 /**
@@ -41,6 +42,8 @@ class ServiceController extends Controller
      */
     public function show(Service $service)
     {
+        // Charger l'utilisateur s'il n'est pas deja charge
+        $service->load('user');
         // Si le service n'est pas publie ou l'utilisateur n'est pas actif, retourne 404
         if ($service->statut !== ServiceStatusState::PUBLIE || $service->user->status !== UserStatusState::ACTIF) {
             return ApiResponse::send(ApiCodes::NOT_FOUND, 404);
@@ -52,8 +55,29 @@ class ServiceController extends Controller
          * - son fichier principale
          * - toutes ses categories et competences (enfants avec leur parent), tous actifs
          */
-        $service->load(['user', 'fichiers', 'fichierPrincipale', 'categories' => fn($q) => $q->with('parent')->whereHas('parent', fn($q) => $q->where('est_active', true))->where('est_active', true), 'competences' => fn($q) => $q->with('parent')->whereHas('parent', fn($q) => $q->where('est_active', true))->where('est_active', true)]);
+        $service->load(['fichiers', 'fichierPrincipale', 'categories' => fn($q) => $q->with('parent')->whereHas('parent', fn($q) => $q->where('est_active', true))->where('est_active', true), 'competences' => fn($q) => $q->with('parent')->whereHas('parent', fn($q) => $q->where('est_active', true))->where('est_active', true)]);
         // Retourne le service au format JSON avec le code HTTP 200
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['service' => new ServiceResource($service)]);
+    }
+    /**
+     * Affiche les avis d'un service specifique
+     */
+    public function avis(Service $service)
+    {
+        // Charger l'utilisateur s'il n'est pas deja charge
+        $service->load('user');
+        // Si le service n'est pas publie ou l'utilisateur n'est pas actif, retourne 404
+        if ($service->statut !== ServiceStatusState::PUBLIE || $service->user->status !== UserStatusState::ACTIF) {
+            return ApiResponse::send(ApiCodes::NOT_FOUND, 404);
+        }
+        // Recupere les avis du service avec le client charge
+        $avis = $service->avis()
+            ->with('client')
+            ->orderBy('created_at', 'desc')
+            ->get();
+        // Retourne les avis au format JSON avec le code HTTP 200
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+            'avis' => AvisResource::collection($avis),
+        ]);
     }
 }
