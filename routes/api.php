@@ -19,6 +19,11 @@ require __DIR__ . '/public/catalog/catalog.php';
  */
 Route::middleware(['auth:sanctum', 'activity'])->group(function () {
     /**
+     * Routes reservees a l'administration
+     */
+    require __DIR__ . '/admin.php';
+
+    /**
      * Routes liees a l'utilisateur connecte (/me)
      */
     Route::prefix('me')->group(function () {
