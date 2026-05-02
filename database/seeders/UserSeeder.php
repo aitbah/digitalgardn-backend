@@ -17,8 +17,9 @@ class UserSeeder extends Seeder
             'name' => 'yaaza',
             'username' => 'yaaza',
             'email' => 'yaaza@gmail.com',
-            'role' => 'freelance',
+            'role' => 'admin',
             'password' => 'yaazayaaza',
+            'onboarding_termine' => true,
         ]);
         $users = User::factory(20)->create();
         $users = $users->prepend($me);
