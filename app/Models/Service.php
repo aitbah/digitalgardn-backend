@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Constants\TableStates\ServiceStatusState;
 use App\Traits\HasSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -84,10 +83,9 @@ class Service extends Model
         /**
          * Avant la mise a jour :
          * - regenerer le slug uniquement si le titre change
-         * - le service est encore en brouillon
          */
         static::updating(function ($service) {
-            if ($service->isDirty('titre') && $service->statut === ServiceStatusState::BROUILLON) {
+            if ($service->isDirty('titre')) {
                 $service->slug = $service->generateSlugUnique($service->titre);
             }
         });
