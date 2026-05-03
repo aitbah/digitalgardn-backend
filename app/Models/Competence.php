@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Traits\HasHierarchicalChildren;
 use App\Traits\HasImageUrl;
+use App\Traits\HasSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,7 +17,8 @@ class Competence extends Model
     // HasFactory: Permet d'utiliser les factories pour ce modele
     // HasHierarchicalChildren: Gerer les relations hierarchiques et recuperer les services
     // HasImageUrl: Generer l'URL d'une image stockee
-    use HasFactory, HasHierarchicalChildren, HasImageUrl;
+    // HasSlug: Generer un slug unique a partir du nom
+    use HasFactory, HasHierarchicalChildren, HasImageUrl, HasSlug;
     // Champs pouvant etre remplis en masse
     protected $fillable = ['parent_id', 'nom', 'slug', 'description', 'icone', 'ordre', 'est_active'];
     /**
@@ -59,5 +61,21 @@ class Competence extends Model
     {
         // Utilise la methode getImageUrl du Trait  pour generer l'URL complete
         return $this->getImageUrl('icone', 'icones/competences/default.avif');
+    }
+    /**
+     * Evenements du modele Competence
+     */
+    protected static function booted()
+    {
+        // Avant la creation : generer automatiquement le slug depuis le nom
+        static::creating(function ($competence) {
+            $competence->slug = $competence->generateSlugUnique($competence->nom);
+        });
+        // Avant la mise a jour : regenerer le slug si le nom change
+        static::updating(function ($competence) {
+            if ($competence->isDirty('nom')) {
+                $competence->slug = $competence->generateSlugUnique($competence->nom);
+            }
+        });
     }
 }
