@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Helpers\ApiCodes;
+use App\Helpers\ApiResponse;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreCategorieRequest;
+use App\Http\Requests\Admin\UpdateCategorieRequest;
+use App\Models\Categorie;
+
+/**
+ * Gestion CRUD des categories (espace admin)
+ */
+class AdminCategorieController extends Controller
+{
+    /**
+     * Liste toutes les categories (parents et enfants)
+     */
+    public function index()
+    {
+        $categories = Categorie::with('parent')
+            ->orderBy('parent_id')
+            ->orderBy('ordre')
+            ->get();
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['categories' => $categories]);
+    }
+    /**
+     * Creer une nouvelle categorie
+     */
+    public function store(StoreCategorieRequest $request)
+    {
+        $categorie = Categorie::create($request->validated());
+        return ApiResponse::send(ApiCodes::SUCCESS, 201, ['categorie' => $categorie]);
+    }
+
+    /**
+     * Modifier une categorie existante
+     */
+    public function update(UpdateCategorieRequest $request, Categorie $categorie)
+    {
+        $categorie->update($request->validated());
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['categorie' => $categorie]);
+    }
+    /**
+     * Supprimer une categorie
+     */
+    public function destroy(Categorie $categorie)
+    {
+        $categorie->delete();
+        return ApiResponse::send(ApiCodes::SUCCESS, 200);
+    }
+}
