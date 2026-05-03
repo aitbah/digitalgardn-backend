@@ -20,7 +20,7 @@ class AdminServiceController extends Controller
      */
     public function index()
     {
-        $services = Service::with(['user'])->orderBy('created_at', 'desc')->get();
+        $services = Service::with(['user', 'fichierPrincipale'])->orderBy('created_at', 'desc')->get();
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'services' => ServiceResource::collection($services),
         ]);

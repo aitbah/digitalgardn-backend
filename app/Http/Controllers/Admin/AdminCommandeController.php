@@ -18,7 +18,7 @@ class AdminCommandeController extends Controller
      */
     public function index()
     {
-        $commandes = Commande::with(['client', 'freelance', 'service'])
+        $commandes = Commande::with(['client', 'freelance', 'service.fichierPrincipale'])
             ->orderBy('created_at', 'desc')
             ->get();
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [

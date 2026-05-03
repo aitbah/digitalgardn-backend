@@ -33,6 +33,7 @@ class CommandeResource extends JsonResource
                     'name' => $this->client?->name,
                     'username' => $this->client?->username,
                     'avatar_url' => $this->client?->avatar_url,
+                    'role' => $this->client?->role,
                 ];
             }),
             'freelance' => $this->whenLoaded('freelance', function () {
@@ -41,6 +42,7 @@ class CommandeResource extends JsonResource
                     'name' => $this->freelance?->name,
                     'username' => $this->freelance?->username,
                     'avatar_url' => $this->freelance?->avatar_url,
+                    'role' => $this->freelance?->role,
                 ];
             }),
             'service' => $this->whenLoaded('service', function () {

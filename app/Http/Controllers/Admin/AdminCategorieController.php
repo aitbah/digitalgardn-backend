@@ -20,7 +20,8 @@ class AdminCategorieController extends Controller
     public function index()
     {
         $categories = Categorie::with('parent')
-            ->orderBy('parent_id')
+            ->orderByRaw('COALESCE(parent_id, id)')
+            ->orderByRaw('parent_id IS NOT NULL')
             ->orderBy('ordre')
             ->get();
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['categories' => $categories]);

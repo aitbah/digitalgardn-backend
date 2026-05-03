@@ -108,11 +108,11 @@ class User extends Authenticatable
         return $this->hasMany(Message::class, 'sender_id');
     }
     /**
-     * Relation : un utilisateur possede plusieurs avis
+     * Relation : un utilisateur possede plusieurs avis (en tant que freelance)
      */
     public function avis()
     {
-        return $this->hasMany(Avis::class);
+        return $this->hasMany(Avis::class, 'freelance_id');
     }
     /**
      * Ajoute automatiquement l'attribut 'avatar_url' au JSON du modele
