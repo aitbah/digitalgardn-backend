@@ -18,6 +18,8 @@ Route::prefix('categories')
     ->group(function () {
         // Liste toutes les categories avec leurs sous-categories
         Route::get('', 'index');
+        // Affiche une categorie specifique avec ses enfants
+        Route::get('{categorie:slug}', 'show');
         // Liste tous les services d'une categorie
         Route::get('{categorie:slug}/services', 'servicesParCategorie');
     });
@@ -44,6 +46,8 @@ Route::prefix('competences')
     ->group(function () {
         // Liste toutes les competences avec leurs enfants
         Route::get('', 'index');
+        // Affiche une competence specifique avec ses enfants
+        Route::get('{competence:slug}', 'show');
         // Liste tous les services d'une competence
         Route::get('{competence:slug}/services', 'servicesParCompetence');
     });
@@ -56,5 +60,7 @@ Route::prefix('freelancers')
     ->group(function () {
         // Affiche un freelance specifique avec ses services publies
         Route::get('{user:username}', 'show');
+        // Retourne les avis recus par un freelance
+        Route::get('{user:username}/avis', 'avis');
     });
 

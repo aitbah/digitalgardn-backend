@@ -35,6 +35,26 @@ class CategorieController extends Controller
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['categories' => $categories]);
     }
     /**
+     * Affiche une categorie specifique avec ses enfants
+     */
+    public function show(Categorie $categorie)
+    {
+        // Si la categorie n'est pas active, retourne 404
+        if (!$categorie->est_active) {
+            return ApiResponse::send(ApiCodes::NOT_FOUND, 404);
+        }
+        // Charge les enfants actifs uniquement si c'est un parent
+        if (is_null($categorie->parent_id)) {
+            $categorie->load([
+                'enfants' => function ($q) {
+                    $q->where('est_active', true)->orderBy('ordre');
+                },
+            ]);
+        }
+        // Retourne la categorie en JSON
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['categorie' => $categorie]);
+    }
+    /**
      * Liste tous les services d'une categorie
      */
     public function servicesParCategorie(Categorie $categorie)

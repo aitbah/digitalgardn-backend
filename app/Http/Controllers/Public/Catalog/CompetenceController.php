@@ -34,6 +34,26 @@ class CompetenceController extends Controller
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['competences' => $competences]);
     }
     /**
+     * Affiche une competence specifique avec ses enfants
+     */
+    public function show(Competence $competence)
+    {
+        // Si la competence n'est pas active, retourne 404
+        if (!$competence->est_active) {
+            return ApiResponse::send(ApiCodes::NOT_FOUND, 404);
+        }
+        // Charge les enfants actifs uniquement si c'est un parent
+        if (is_null($competence->parent_id)) {
+            $competence->load([
+                'enfants' => function ($q) {
+                    $q->where('est_active', true)->orderBy('ordre');
+                },
+            ]);
+        }
+        // Retourne la competence en JSON
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['competence' => $competence]);
+    }
+    /**
      * Liste tous les services d'une competence
      */
     public function servicesParCompetence(Competence $competence)
