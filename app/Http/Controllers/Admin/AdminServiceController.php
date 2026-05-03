@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Constants\TableStates\ServiceStatusState;
+use App\Helpers\ApiCodes;
+use App\Helpers\ApiResponse;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\ServiceResource;
+use App\Models\Service;
+use Illuminate\Http\Request;
+
+/**
+ * Gestion des services (espace admin)
+ */
+class AdminServiceController extends Controller
+{
+    /**
+     * Liste de tous les services
+     */
+    public function index()
+    {
+        $services = Service::with(['user'])->orderBy('created_at', 'desc')->get();
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+            'services' => ServiceResource::collection($services),
+        ]);
+    }
+    /**
+     * Approuver ou rejeter un service en attente d'approbation
+     */
+    public function updateStatus(Request $request, Service $service)
+    {
+        $request->validate([
+            'statut' => ['required', 'in:' . ServiceStatusState::PUBLIE . ',' . ServiceStatusState::REJETE],
+        ]);
+        $service->update(['statut' => $request->statut]);
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['service' => new ServiceResource($service)]);
+    }
+}
