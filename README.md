@@ -12,6 +12,7 @@ Backend de l'application Digitalgardn, une plateforme de mise en relation entre 
 | **Base de donnees**      | MySQL                   |
 | **Authentification**     | Laravel Sanctum         |
 | **WebSocket / Realtime** | Laravel Reverb          |
+| **Push Notifications**   | Pusher PHP Server       |
 
 ---
 
@@ -47,6 +48,47 @@ Backend de l'application Digitalgardn, une plateforme de mise en relation entre 
 - ✅ **Qualite du Code et Organisation**
     - Utilisation de Traits PHP pour un code propre et reutilisable.
     - Structure de projet claire et code source commente.
+
+- ✅ **Portefeuille & Finance**
+    - Creation automatique du portefeuille a l'inscription.
+    - Controller, resources et routes pour la gestion du portefeuille.
+    - Historique des transactions et recharge de solde.
+    - Gestion des tables finance et migrations associees.
+
+- ✅ **Systeme de Commandes Avance**
+    - API complète pour la creation et la gestion des commandes.
+    - Transitions de statuts avec validation et controle de role (vendeur/acheteur).
+    - Remboursement automatique du portefeuille client en cas d'annulation.
+    - Evenement `CommandeStatusUpdated` pour le broadcast en temps reel.
+    - Canal prive de notifications `commandes.{commandeId}`.
+    - Creation automatique d'une conversation liee a la commande.
+    - Suivi des revisions utilisees (colonne et resource).
+
+- ✅ **Systeme d'Avis**
+    - CRUD complet pour les avis lies aux commandes terminees.
+    - Relations User et Service vers les avis.
+    - Route publique pour consulter les avis d'un service.
+    - Exposition du nombre d'avis et des ventes dans la resource Service.
+
+- ✅ **Profils Freelances Publics**
+    - FreelancerController et FreelancerResource pour la page publique d'un freelance.
+    - Affichage du profil avec ses services publies.
+
+- ✅ **Organisation et Qualite du Code**
+    - Constantes TableStates pour roles, statuts et types (remplacement des chaines hardcodees).
+    - Trait HasSlug pour la generation automatique de slug sur Categorie et Competence.
+    - Reorganisation de la structure des routes par domaine (auth, account, freelance/, public/, admin/).
+    - Reorganisation des controllers par domaine (freelance/, admin/).
+
+- ✅ **Espace Administration**
+    - AdminStatsController : Statistiques globales (utilisateurs, services, commandes).
+    - AdminUserController : Liste et modification du statut des utilisateurs.
+    - AdminServiceController : Liste, approbation et rejet des services.
+    - AdminCommandeController : Liste des commandes avec details.
+    - AdminCategorieController : CRUD complet avec Form Requests (StoreCategorieRequest, UpdateCategorieRequest).
+    - AdminCompetenceController : CRUD complet avec Form Requests (StoreCompetenceRequest, UpdateCompetenceRequest).
+    - Seeder du compte administrateur initial.
+    - Protection des routes via middleware `role:admin`.
 
 ---
 
@@ -127,3 +169,41 @@ Reverb est la couche WebSocket temps reel globale du projet, et ne se limite pas
 - `POST /api/me/conversations` - Creer une nouvelle conversation
 - `GET /api/me/conversations/{conversation}/messages` - Recuperer les messages d'une conversation
 - `POST /api/me/conversations/{conversation}/messages` - Envoyer un message
+
+### Catalogue Public (additions)
+
+- `GET /api/categories/{categorie}/services` - Lister les services d'une categorie
+- `GET /api/competences/{competence}/services` - Lister les services d'une competence
+- `GET /api/freelancers/{username}` - Consulter le profil public d'un freelance
+- `GET /api/services/{slug}/avis` - Lister les avis d'un service
+
+### Portefeuille
+
+- `GET /api/me/portefeuille` - Recuperer le portefeuille de l'utilisateur
+- `GET /api/me/portefeuille/transactions` - Lister les transactions
+- `POST /api/me/portefeuille/recharge` - Recharger le portefeuille
+
+### Commandes
+
+- `GET /api/me/commandes` - Lister les commandes de l'utilisateur
+- `POST /api/me/commandes` - Creer une commande
+- `GET /api/me/commandes/{commande}` - Consulter une commande
+- `PATCH /api/me/commandes/{commande}/status` - Mettre a jour le statut d'une commande
+- `POST /api/me/commandes/{commande}/avis` - Creer un avis pour une commande
+
+### Administration
+
+- `GET /api/admin/stats` - Statistiques globales
+- `GET /api/admin/users` - Lister les utilisateurs
+- `PATCH /api/admin/users/{user}/status` - Modifier le statut d'un utilisateur
+- `GET /api/admin/services` - Lister les services
+- `PATCH /api/admin/services/{service}/status` - Modifier le statut d'un service
+- `GET /api/admin/commandes` - Lister les commandes
+- `GET /api/admin/categories` - Lister les categories
+- `POST /api/admin/categories` - Creer une categorie
+- `PUT /api/admin/categories/{categorie}` - Modifier une categorie
+- `DELETE /api/admin/categories/{categorie}` - Supprimer une categorie
+- `GET /api/admin/competences` - Lister les competences
+- `POST /api/admin/competences` - Creer une competence
+- `PUT /api/admin/competences/{competence}` - Modifier une competence
+- `DELETE /api/admin/competences/{competence}` - Supprimer une competence
