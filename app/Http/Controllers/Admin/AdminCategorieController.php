@@ -7,6 +7,7 @@ use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCategorieRequest;
 use App\Http\Requests\Admin\UpdateCategorieRequest;
+use App\Http\Resources\ServiceResource;
 use App\Models\Categorie;
 use Illuminate\Support\Facades\Storage;
 
@@ -28,6 +29,25 @@ class AdminCategorieController extends Controller
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['categories' => $categories]);
     }
     /**
+     * Detail d'une categorie (quel que soit son statut)
+     */
+    public function show(Categorie $categorie)
+    {
+        if (is_null($categorie->parent_id)) {
+            $categorie->load(['enfants' => fn($q) => $q->orderBy('ordre')]);
+        }
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['categorie' => $categorie]);
+    }
+
+    /**
+     * Tous les services d'une categorie (quel que soit leur statut)
+     */
+    public function servicesParCategorie(Categorie $categorie)
+    {
+        $services = $categorie->servicesAvecDetails();
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['services' => ServiceResource::collection($services)]);
+    }
+    /**
      * Creer une nouvelle categorie
      */
     public function store(StoreCategorieRequest $request)
@@ -40,7 +60,6 @@ class AdminCategorieController extends Controller
         $categorie = Categorie::create($data);
         return ApiResponse::send(ApiCodes::SUCCESS, 201, ['categorie' => $categorie]);
     }
-
     /**
      * Modifier une categorie existante
      */

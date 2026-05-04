@@ -7,6 +7,7 @@ use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCompetenceRequest;
 use App\Http\Requests\Admin\UpdateCompetenceRequest;
+use App\Http\Resources\ServiceResource;
 use App\Models\Competence;
 use Illuminate\Support\Facades\Storage;
 
@@ -26,6 +27,24 @@ class AdminCompetenceController extends Controller
             ->orderBy('ordre')
             ->get();
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['competences' => $competences]);
+    }
+    /**
+     * Detail d'une competence (quel que soit son statut)
+     */
+    public function show(Competence $competence)
+    {
+        if (is_null($competence->parent_id)) {
+            $competence->load(['enfants' => fn($q) => $q->orderBy('ordre')]);
+        }
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['competence' => $competence]);
+    }
+    /**
+     * Tous les services d'une competence (quel que soit leur statut)
+     */
+    public function servicesParCompetence(Competence $competence)
+    {
+        $services = $competence->servicesAvecDetails();
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['services' => ServiceResource::collection($services)]);
     }
     /**
      * Creer une nouvelle competence

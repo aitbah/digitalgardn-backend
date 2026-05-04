@@ -6,6 +6,7 @@ use App\Constants\TableStates\ServiceStatusState;
 use App\Helpers\ApiCodes;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\AvisResource;
 use App\Http\Resources\ServiceResource;
 use App\Models\Service;
 use Illuminate\Http\Request;
@@ -25,6 +26,23 @@ class AdminServiceController extends Controller
             'services' => ServiceResource::collection($services),
         ]);
     }
+    /**
+     * Detail d'un service (quel que soit son statut)
+     */
+    public function show(Service $service)
+    {
+        $service->load(['user', 'fichiers', 'fichierPrincipale', 'categories', 'competences']);
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['service' => new ServiceResource($service)]);
+    }
+    /**
+     * Avis d'un service (quel que soit son statut)
+     */
+    public function avis(Service $service)
+    {
+        $avis = $service->avis()->with('client')->orderBy('created_at', 'desc')->get();
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['avis' => AvisResource::collection($avis)]);
+    }
+
     /**
      * Approuver ou rejeter un service en attente d'approbation
      */
