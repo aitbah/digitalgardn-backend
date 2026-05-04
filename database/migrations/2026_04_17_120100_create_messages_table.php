@@ -14,7 +14,9 @@ return new class extends Migration {
             $table->id();
             $table->foreignId('conversation_id')->constrained()->cascadeOnDelete();
             $table->foreignId('sender_id')->constrained('users')->cascadeOnDelete();
-            $table->text('content');
+            $table->text('content')->nullable();
+            $table->string('fichier')->nullable();
+            $table->string('fichier_nom')->nullable();
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
         });

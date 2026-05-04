@@ -55,10 +55,22 @@ class MessageController extends Controller
         $isFirstMessage = !$conversation->messages()->exists();
         // Creer le message et mettre a jour la date du dernier message
         $message = DB::transaction(function () use ($request, $conversation, $user) {
-            // Creer le message
+            // Stocker le fichier joint si present et recuperer son URL publique
+            $fichier = null;
+            $fichierNom = null;
+            if ($request->hasFile('fichier')) {
+                // Sauvegarder dans storage/app/public/messages, retourne le chemin relatif
+                $fichier = $request->file('fichier')->store('messages', 'public');
+                // Conserver le nom original pour l'affichage et le telechargement
+                $fichierNom = $request->file('fichier')->getClientOriginalName();
+            }
+            // Creer le message avec contenu texte et/ou fichier joint
             $message = $conversation->messages()->create([
                 'sender_id' => $user->id,
                 'content' => $request->validated('content'),
+                // Chemin relatif stocke en base, l'URL est construite par l'accesseur du model
+                'fichier' => $fichier,
+                'fichier_nom' => $fichierNom,
             ]);
             // Mettre a jour la date du dernier message de la conversation
             $conversation->update([

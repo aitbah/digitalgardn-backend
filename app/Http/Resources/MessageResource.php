@@ -30,6 +30,8 @@ class MessageResource extends JsonResource
                 ];
             }),
             'content' => $this->content,
+            'fichier_url' => $this->fichier_url,
+            'fichier_nom' => $this->fichier_nom,
             'read_at' => $this->read_at,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
