@@ -19,7 +19,7 @@ class AdminAvisController extends Controller
     public function index()
     {
         // Recupere tous les avis avec les relations necessaires
-        $avis = Avis::with(['client', 'freelance', 'service'])
+        $avis = Avis::with(['client', 'freelance', 'service.fichierPrincipale'])
             ->orderBy('created_at', 'desc')
             ->get();
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
