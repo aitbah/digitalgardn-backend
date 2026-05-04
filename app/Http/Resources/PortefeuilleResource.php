@@ -23,6 +23,18 @@ class PortefeuilleResource extends JsonResource
             'solde_en_attente' => $this->solde_en_attente,
             'solde_total' => $this->total_balance,
             'devise' => $this->devise,
+            'transactions' => $this->whenLoaded('transactions', function () {
+                return TransactionResource::collection($this->transactions);
+            }),
+            'user' => $this->whenLoaded('user', function () {
+                return [
+                    'id' => $this->user->id,
+                    'name' => $this->user->name,
+                    'username' => $this->user->username,
+                    'avatar_url' => $this->user->avatar_url,
+                    'role' => $this->user->role,
+                ];
+            }),
         ];
     }
 }

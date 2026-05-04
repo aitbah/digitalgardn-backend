@@ -22,6 +22,16 @@ class TransactionResource extends JsonResource
             'type' => $this->type,
             'montant' => $this->montant,
             'created_at' => $this->created_at,
+            'user' => $this->whenLoaded('portefeuille', function () {
+                $user = $this->portefeuille->user;
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'username' => $user->username,
+                    'avatar_url' => $user->avatar_url,
+                    'role' => $user->role,
+                ];
+            }),
         ];
     }
 }

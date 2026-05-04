@@ -25,9 +25,13 @@ class PortefeuilleController extends Controller
     {
         // Recupere l'utilisateur connecte
         $user = $request->user();
-        // Recupere ou cree le portefeuille de l'utilisateur
+        // Recupere ou cree le portefeuille de l'utilisateur avec les 10 dernieres transactions
         $portefeuille = Portefeuille::firstOrCreate(['user_id' => $user->id]);
-        // Retourne le portefeuille; les transactions sont preparees dans la resource
+        $portefeuille->setRelation(
+            'transactions',
+            $portefeuille->transactions()->orderBy('created_at', 'desc')->limit(10)->get()
+        );
+        // Retourne le portefeuille avec les transactions incluses
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['portefeuille' => new PortefeuilleResource($portefeuille)]);
     }
     /**
@@ -39,7 +43,7 @@ class PortefeuilleController extends Controller
         $user = $request->user();
         // Recupere ou cree le portefeuille de l'utilisateur
         $portefeuille = Portefeuille::firstOrCreate(['user_id' => $user->id]);
-        // Recupere les transactions du plus recent au plus ancien
+        // Recupere toutes les transactions du plus recent au plus ancien
         $transactions = $portefeuille->transactions()->orderBy('created_at', 'desc')->get();
         // Retourne les transactions
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
