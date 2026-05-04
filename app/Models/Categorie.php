@@ -7,6 +7,7 @@ use App\Traits\HasImageUrl;
 use App\Traits\HasSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Model : Categorie
@@ -53,7 +54,7 @@ class Categorie extends Model
     public function getIconeUrlAttribute()
     {
         // Utilise la methode getImageUrl du Trait  pour generer l'URL complete
-        return $this->getImageUrl('icone', 'icones/categories/default.avif');
+        return $this->getImageUrl('icone', 'icones/categories/default.webp');
     }
     /**
      * Evenements du modele Categorie
@@ -69,6 +70,16 @@ class Categorie extends Model
             if ($categorie->isDirty('nom')) {
                 $categorie->slug = $categorie->generateSlugUnique($categorie->nom);
             }
+        });
+        // Avant la suppression : supprimer l'icone et les enfants (recursivement)
+        static::deleting(function ($categorie) {
+            // Supprimer le fichier icone du storage
+            if ($categorie->icone) {
+                Storage::disk('public')->delete($categorie->icone);
+            }
+            // Supprimer chaque enfant individuellement pour declencher leurs events
+            // et nettoyer leurs icones avant le cascade DB
+            $categorie->enfants()->each(fn($enfant) => $enfant->delete());
         });
     }
 }

@@ -6,6 +6,7 @@ use App\Traits\HasImageUrl;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 /**
@@ -126,5 +127,21 @@ class User extends Authenticatable
     {
         // Utilise la methode getImageUrl du Trait  pour generer l'URL complete
         return $this->getImageUrl('avatar', 'avatars/default.webp');
+    }
+    /**
+     * Evenements du modele User
+     */
+    protected static function booted()
+    {
+        // Avant la suppression : supprimer l'avatar et les services (avec leurs fichiers)
+        static::deleting(function ($user) {
+            // Supprimer le fichier avatar du storage
+            if ($user->avatar) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+            // Supprimer chaque service individuellement pour declencher Service::deleting
+            // et ainsi nettoyer les fichiers des services avant le cascade DB
+            $user->services()->each(fn($service) => $service->delete());
+        });
     }
 }

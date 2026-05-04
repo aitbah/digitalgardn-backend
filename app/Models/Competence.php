@@ -7,6 +7,7 @@ use App\Traits\HasImageUrl;
 use App\Traits\HasSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Model : Competence
@@ -60,7 +61,7 @@ class Competence extends Model
     public function getIconeUrlAttribute()
     {
         // Utilise la methode getImageUrl du Trait  pour generer l'URL complete
-        return $this->getImageUrl('icone', 'icones/competences/default.avif');
+        return $this->getImageUrl('icone', 'icones/competences/default.webp');
     }
     /**
      * Evenements du modele Competence
@@ -76,6 +77,16 @@ class Competence extends Model
             if ($competence->isDirty('nom')) {
                 $competence->slug = $competence->generateSlugUnique($competence->nom);
             }
+        });
+        // Avant la suppression : supprimer l'icone et les enfants (recursivement)
+        static::deleting(function ($competence) {
+            // Supprimer le fichier icone du storage
+            if ($competence->icone) {
+                Storage::disk('public')->delete($competence->icone);
+            }
+            // Supprimer chaque enfant individuellement pour declencher leurs events
+            // et nettoyer leurs icones avant le cascade DB
+            $competence->enfants()->each(fn($enfant) => $enfant->delete());
         });
     }
 }

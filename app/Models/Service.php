@@ -89,5 +89,12 @@ class Service extends Model
                 $service->slug = $service->generateSlugUnique($service->titre);
             }
         });
+        /**
+         * Avant la suppression : supprimer chaque fichier individuellement
+         * pour declencher ServiceFichier::deleting et nettoyer le storage
+         */
+        static::deleting(function ($service) {
+            $service->fichiers()->each(fn($fichier) => $fichier->delete());
+        });
     }
 }
