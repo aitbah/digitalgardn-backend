@@ -21,7 +21,7 @@ class UpdateCategorieRequest extends FormRequest
             'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
             'nom' => ['required', 'string', 'max:255', 'unique:categories,nom,' . $this->route('categorie')->id],
             'description' => ['nullable', 'string', 'max:500'],
-            'icone' => ['nullable', 'string', 'max:255'],
+            'icone' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'ordre' => ['nullable', 'integer', 'min:0'],
             'est_active' => ['boolean'],
         ];

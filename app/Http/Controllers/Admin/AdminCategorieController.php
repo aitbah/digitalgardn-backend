@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCategorieRequest;
 use App\Http\Requests\Admin\UpdateCategorieRequest;
 use App\Models\Categorie;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Gestion CRUD des categories (espace admin)
@@ -31,7 +32,12 @@ class AdminCategorieController extends Controller
      */
     public function store(StoreCategorieRequest $request)
     {
-        $categorie = Categorie::create($request->validated());
+        $data = $request->validated();
+        // Stocker l'icone si un fichier est envoye
+        if ($request->hasFile('icone')) {
+            $data['icone'] = $request->file('icone')->store('icones/categories', 'public');
+        }
+        $categorie = Categorie::create($data);
         return ApiResponse::send(ApiCodes::SUCCESS, 201, ['categorie' => $categorie]);
     }
 
@@ -40,7 +46,19 @@ class AdminCategorieController extends Controller
      */
     public function update(UpdateCategorieRequest $request, Categorie $categorie)
     {
-        $categorie->update($request->validated());
+        $data = $request->validated();
+        // Remplacer l'icone si un nouveau fichier est envoye
+        if ($request->hasFile('icone')) {
+            // Supprimer l'ancienne icone du stockage
+            if ($categorie->icone) {
+                Storage::disk('public')->delete($categorie->icone);
+            }
+            $data['icone'] = $request->file('icone')->store('icones/categories', 'public');
+        } else {
+            // Ne pas ecraser l'icone si aucun fichier envoye
+            unset($data['icone']);
+        }
+        $categorie->update($data);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['categorie' => $categorie]);
     }
     /**

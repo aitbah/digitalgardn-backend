@@ -6,6 +6,9 @@ use App\Http\Controllers\Admin\AdminServiceController;
 use App\Http\Controllers\Admin\AdminCommandeController;
 use App\Http\Controllers\Admin\AdminCategorieController;
 use App\Http\Controllers\Admin\AdminCompetenceController;
+use App\Http\Controllers\Admin\AdminPortefeuilleController;
+use App\Http\Controllers\Admin\AdminTransactionController;
+use App\Http\Controllers\Admin\AdminAvisController;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -26,11 +29,18 @@ Route::prefix('admin')->middleware('role:admin')->group(function () {
     // Gestion des categories
     Route::get('/categories', [AdminCategorieController::class, 'index']);
     Route::post('/categories', [AdminCategorieController::class, 'store']);
-    Route::put('/categories/{categorie}', [AdminCategorieController::class, 'update']);
+    Route::post('/categories/{categorie}', [AdminCategorieController::class, 'update']);
     Route::delete('/categories/{categorie}', [AdminCategorieController::class, 'destroy']);
     // Gestion des competences
     Route::get('/competences', [AdminCompetenceController::class, 'index']);
     Route::post('/competences', [AdminCompetenceController::class, 'store']);
-    Route::put('/competences/{competence}', [AdminCompetenceController::class, 'update']);
+    Route::post('/competences/{competence}', [AdminCompetenceController::class, 'update']);
     Route::delete('/competences/{competence}', [AdminCompetenceController::class, 'destroy']);
+    // Gestion des portefeuilles
+    Route::get('/portefeuilles', [AdminPortefeuilleController::class, 'index']);
+    // Gestion des transactions
+    Route::get('/transactions', [AdminTransactionController::class, 'index']);
+    // Gestion des avis
+    Route::get('/avis', [AdminAvisController::class, 'index']);
+    Route::delete('/avis/{avis}', [AdminAvisController::class, 'destroy']);
 });
