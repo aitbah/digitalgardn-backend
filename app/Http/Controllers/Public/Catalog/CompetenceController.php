@@ -9,6 +9,8 @@ use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ServiceResource;
 use App\Models\Competence;
+use App\Models\Service;
+use Illuminate\Http\Request;
 
 /**
  * Gerer les competences publiques
@@ -18,20 +20,37 @@ class CompetenceController extends Controller
     /**
      * Liste toutes les competences avec leurs enfants
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Recupere les competences parents avec leurs enfants actifs
-        $competences = Competence::whereNull('parent_id')
+        // Recupere les competences parents avec leurs enfants actifs, filtrees si search est present
+        $paginator = Competence::whereNull('parent_id')
             ->where('est_active', true)
+            ->when($request->search, function ($q, $v) {
+                $q->where(function ($inner) use ($v) {
+                    $inner->where('nom', 'like', "%{$v}%")
+                        ->orWhereHas('enfants', fn($q) => $q->where('nom', 'like', "%{$v}%")->where('est_active', true));
+                });
+            })
             ->with([
-                'enfants' => function ($q) {
+                'enfants' => function ($q) use ($request) {
                     $q->where('est_active', true)->orderBy('ordre');
+                    if ($request->search) {
+                        $q->where('nom', 'like', "%{$request->search}%");
+                    }
                 },
             ])
             ->orderBy('ordre')
-            ->get();
+            ->paginate(15);
         // Retourne la structure complete en JSON
-        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['competences' => $competences]);
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+            'competences' => $paginator->items(),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+            ],
+        ]);
     }
     /**
      * Affiche une competence specifique avec ses enfants
@@ -56,15 +75,31 @@ class CompetenceController extends Controller
     /**
      * Liste tous les services d'une competence
      */
-    public function servicesParCompetence(Competence $competence)
+    public function servicesParCompetence(Request $request, Competence $competence)
     {
         // Si la competence n'est pas active, retourne 404
         if (!$competence->est_active) {
             return ApiResponse::send(ApiCodes::NOT_FOUND, 404);
         }
-        // Recupere tous les services
-        $services = $competence->servicesAvecDetails(['est_active' => true], ['statut' => ServiceStatusState::PUBLIE], ['status' => UserStatusState::ACTIF]);
+        // Recupere les IDs : enfant direct ou tous les enfants actifs du parent
+        $competenceIds = $competence->parent_id
+            ? [$competence->id]
+            : $competence->enfants()->where('est_active', true)->pluck('id')->toArray();
+        // Requete paginee des services publies
+        $paginator = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
+            ->where('statut', ServiceStatusState::PUBLIE)
+            ->whereHas('user', fn($q) => $q->where('status', UserStatusState::ACTIF))
+            ->whereHas('competences', fn($q) => $q->whereIn('competences.id', $competenceIds))
+            ->paginate(15);
         // Retourne les services au format JSON avec le code HTTP 200
-        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['services' => ServiceResource::collection($services)]);
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+            'services' => ServiceResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+            ],
+        ]);
     }
 }

@@ -140,8 +140,8 @@ class AccountController extends Controller
     {
         // Recupere l'utilisateur
         $user = $request->user();
-        // Verifie si le compte est banni
-        if ($user->status === UserStatusState::BANNI) {
+        // Verifie si le compte est banni ou si l'utilisateur est un admin
+        if ($user->status === UserStatusState::BANNI || ($user->role === UserRoleState::ADMIN && $user->email === config('app.owner_email'))) {
             return ApiResponse::send(ApiCodes::FORBIDDEN, 403);
         }
         // Verifie si le compte est inactif
@@ -156,13 +156,14 @@ class AccountController extends Controller
     }
     /**
      * Desactive le compte de l'utilisateur authentifie s'il est actif
+     * Le compte proprietaire est protege contre la desactivation
      */
     public function deactivateAccount(Request $request)
     {
         // Recupere l'utilisateur
         $user = $request->user();
-        // Verifie si le compte est banni
-        if ($user->status === UserStatusState::BANNI) {
+        // Verifie si le compte est banni, admin ou proprietaire
+        if ($user->status === UserStatusState::BANNI || $user->role === UserRoleState::ADMIN || $user->email === config('app.owner_email')) {
             return ApiResponse::send(ApiCodes::FORBIDDEN, 403);
         }
         // Verifie si le compte est actif
@@ -182,6 +183,10 @@ class AccountController extends Controller
     {
         // Recupere l'utilisateur authentifie
         $user = $request->user();
+        // Verification de securite : on refuse de supprimer le compte d'un admin ou du proprietaire
+        if ($user->role === UserRoleState::ADMIN || $user->email === config('app.owner_email')) {
+            return ApiResponse::send(ApiCodes::FORBIDDEN, 403);
+        }
         // Supprime le compte de l'utilisateur
         $user->delete();
         // Retourne une reponse succes

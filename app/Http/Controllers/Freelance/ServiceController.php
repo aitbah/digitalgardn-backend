@@ -31,6 +31,7 @@ class ServiceController extends Controller
         // Recupere tous ses services avec filtre optionnel sur le statut
         $paginator = Service::with(['fichierPrincipale', 'user'])
             ->where('user_id', $user->id)
+            ->when($request->search, fn($q, $v) => $q->where('titre', 'like', "%{$v}%"))
             ->when($request->statut, fn($q, $v) => $q->where('statut', $v))
             ->orderByDesc('updated_at')
             ->paginate(15);
@@ -39,9 +40,9 @@ class ServiceController extends Controller
             'services' => ServiceResource::collection($paginator->items()),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
-                'last_page'    => $paginator->lastPage(),
-                'total'        => $paginator->total(),
-                'per_page'     => $paginator->perPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
             ],
         ]);
     }

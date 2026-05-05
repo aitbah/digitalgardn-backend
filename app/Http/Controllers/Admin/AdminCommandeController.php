@@ -20,6 +20,11 @@ class AdminCommandeController extends Controller
     public function index(Request $request)
     {
         $paginator = Commande::with(['client', 'freelance', 'service.fichierPrincipale'])
+            ->when($request->search, fn($q, $v) => $q->where(
+                fn($q) =>
+                $q->whereHas('client', fn($q) => $q->where('name', 'like', "%{$v}%")->orWhere('username', 'like', "%{$v}%"))
+                    ->orWhereHas('service', fn($q) => $q->where('titre', 'like', "%{$v}%"))
+            ))
             ->when($request->statut, fn($q, $v) => $q->where('statut', $v))
             ->orderBy('created_at', 'desc')
             ->paginate(15);
@@ -27,9 +32,9 @@ class AdminCommandeController extends Controller
             'commandes' => CommandeResource::collection($paginator->items()),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
-                'last_page'    => $paginator->lastPage(),
-                'total'        => $paginator->total(),
-                'per_page'     => $paginator->perPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
             ],
         ]);
     }

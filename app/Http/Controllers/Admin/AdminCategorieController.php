@@ -9,6 +9,8 @@ use App\Http\Requests\Admin\StoreCategorieRequest;
 use App\Http\Requests\Admin\UpdateCategorieRequest;
 use App\Http\Resources\ServiceResource;
 use App\Models\Categorie;
+use App\Models\Service;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -42,10 +44,25 @@ class AdminCategorieController extends Controller
     /**
      * Tous les services d'une categorie (quel que soit leur statut)
      */
-    public function servicesParCategorie(Categorie $categorie)
+    public function servicesParCategorie(Request $request, Categorie $categorie)
     {
-        $services = $categorie->servicesAvecDetails();
-        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['services' => ServiceResource::collection($services)]);
+        // Recupere les IDs : enfant direct ou tous les enfants du parent (quel que soit le statut)
+        $categorieIds = $categorie->parent_id
+            ? [$categorie->id]
+            : $categorie->enfants()->pluck('id')->toArray();
+        // Requete paginee sans filtre de statut (espace admin)
+        $paginator = Service::with(['user', 'fichierPrincipale'])
+            ->whereHas('categories', fn($q) => $q->whereIn('categories.id', $categorieIds))
+            ->paginate(15);
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+            'services' => ServiceResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+            ],
+        ]);
     }
     /**
      * Creer une nouvelle categorie

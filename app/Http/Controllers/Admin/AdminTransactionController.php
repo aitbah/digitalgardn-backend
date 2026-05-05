@@ -20,6 +20,7 @@ class AdminTransactionController extends Controller
     public function index(Request $request)
     {
         $paginator = Transaction::with('portefeuille.user')
+            ->when($request->search, fn($q, $v) => $q->whereHas('portefeuille.user', fn($q) => $q->where('name', 'like', "%{$v}%")->orWhere('username', 'like', "%{$v}%")))
             ->when($request->type, fn($q, $v) => $q->where('type', $v))
             ->orderBy('created_at', 'desc')
             ->paginate(15);
@@ -27,9 +28,9 @@ class AdminTransactionController extends Controller
             'transactions' => TransactionResource::collection($paginator->items()),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
-                'last_page'    => $paginator->lastPage(),
-                'total'        => $paginator->total(),
-                'per_page'     => $paginator->perPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
             ],
         ]);
     }

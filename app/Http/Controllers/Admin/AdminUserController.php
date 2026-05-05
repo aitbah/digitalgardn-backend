@@ -7,7 +7,6 @@ use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AvisResource;
 use App\Http\Resources\AdminFreelancerResource;
-use App\Http\Resources\FreelancerResource;
 use App\Http\Resources\ServiceResource;
 use App\Http\Resources\UserResource;
 use App\Constants\TableStates\UserStatusState;
@@ -21,11 +20,13 @@ use Illuminate\Http\Request;
 class AdminUserController extends Controller
 {
     /**
-     * Liste de tous les utilisateurs
+     * Liste de tous les utilisateurs (le proprietaire est exclu)
      */
     public function index(Request $request)
     {
-        $paginator = User::where('email', '!=', 'yaaza@gmail.com')
+        $ownerEmail = config('app.owner_email');
+        $paginator = User::where('email', '!=', $ownerEmail)
+            ->when($request->search, fn($q, $v) => $q->where(fn($q) => $q->where('name', 'like', "%{$v}%")->orWhere('username', 'like', "%{$v}%")->orWhere('email', 'like', "%{$v}%")))
             ->when($request->status, fn($q, $v) => $q->where('status', $v))
             ->when($request->role, fn($q, $v) => $q->where('role', $v))
             ->orderBy('created_at', 'desc')
@@ -34,17 +35,21 @@ class AdminUserController extends Controller
             'users' => UserResource::collection($paginator->items()),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
-                'last_page'    => $paginator->lastPage(),
-                'total'        => $paginator->total(),
-                'per_page'     => $paginator->perPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
             ],
         ]);
     }
     /**
      * Modifier le statut d'un utilisateur (actif / inactif / banni)
+     * Le compte proprietaire est protege contre toute modification
      */
     public function updateStatus(Request $request, User $user)
     {
+        if ($user->email === config('app.owner_email')) {
+            return ApiResponse::send(ApiCodes::FORBIDDEN, 403);
+        }
         $request->validate([
             'status' => [
                 'required',
@@ -62,11 +67,13 @@ class AdminUserController extends Controller
     /**
      * Profil complet d'un freelance (quel que soit son statut)
      */
-    public function showFreelancer(User $user)
+    public function showFreelancer(Request $request, User $user)
     {
         $user->load(['profil', 'competences']);
         $services = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
             ->where('user_id', $user->id)
+            ->when($request->search, fn($q, $v) => $q->where('titre', 'like', "%{$v}%"))
+            ->when($request->competence, fn($q, $v) => $q->whereHas('competences', fn($q) => $q->where('slug', $v)))
             ->latest('created_at')
             ->get();
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [

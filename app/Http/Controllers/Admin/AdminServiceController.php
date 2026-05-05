@@ -22,6 +22,7 @@ class AdminServiceController extends Controller
     public function index(Request $request)
     {
         $paginator = Service::with(['user', 'fichierPrincipale'])
+            ->when($request->search, fn($q, $v) => $q->where('titre', 'like', "%{$v}%"))
             ->when($request->statut, fn($q, $v) => $q->where('statut', $v))
             ->orderBy('created_at', 'desc')
             ->paginate(15);
@@ -29,9 +30,9 @@ class AdminServiceController extends Controller
             'services' => ServiceResource::collection($paginator->items()),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
-                'last_page'    => $paginator->lastPage(),
-                'total'        => $paginator->total(),
-                'per_page'     => $paginator->perPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
             ],
         ]);
     }

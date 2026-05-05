@@ -7,6 +7,7 @@ use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AvisResource;
 use App\Models\Avis;
+use Illuminate\Http\Request;
 
 /**
  * Gestion des avis (espace admin)
@@ -16,14 +17,22 @@ class AdminAvisController extends Controller
     /**
      * Liste de tous les avis avec client, freelance et service
      */
-    public function index()
+    public function index(Request $request)
     {
         // Recupere tous les avis avec les relations necessaires
-        $avis = Avis::with(['client', 'freelance', 'service.fichierPrincipale'])
+        $paginator = Avis::with(['client', 'freelance', 'service.fichierPrincipale'])
+            ->when($request->search, fn($q, $v) => $q->where('commentaire', 'like', "%{$v}%"))
+            ->when($request->note, fn($q, $v) => $q->where('note', $v))
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(15);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
-            'avis' => AvisResource::collection($avis),
+            'avis' => AvisResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+            ],
         ]);
     }
     /**

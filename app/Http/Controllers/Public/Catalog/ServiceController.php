@@ -26,14 +26,16 @@ class ServiceController extends Controller
             ->where('statut', ServiceStatusState::PUBLIE)
             ->whereHas('user', fn($q) => $q->where('status', UserStatusState::ACTIF))
             ->when($request->search, fn($q, $v) => $q->where('titre', 'like', "%{$v}%"))
+            ->when($request->categorie, fn($q, $v) => $q->whereHas('categories', fn($q) => $q->where('slug', $v)))
+            ->when($request->competence, fn($q, $v) => $q->whereHas('competences', fn($q) => $q->where('slug', $v)))
             ->paginate(15);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'services' => ServiceResource::collection($paginator->items()),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
-                'last_page'    => $paginator->lastPage(),
-                'total'        => $paginator->total(),
-                'per_page'     => $paginator->perPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
             ],
         ]);
     }

@@ -9,6 +9,8 @@ use App\Http\Requests\Admin\StoreCompetenceRequest;
 use App\Http\Requests\Admin\UpdateCompetenceRequest;
 use App\Http\Resources\ServiceResource;
 use App\Models\Competence;
+use App\Models\Service;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -41,10 +43,25 @@ class AdminCompetenceController extends Controller
     /**
      * Tous les services d'une competence (quel que soit leur statut)
      */
-    public function servicesParCompetence(Competence $competence)
+    public function servicesParCompetence(Request $request, Competence $competence)
     {
-        $services = $competence->servicesAvecDetails();
-        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['services' => ServiceResource::collection($services)]);
+        // Recupere les IDs : enfant direct ou tous les enfants du parent (quel que soit le statut)
+        $competenceIds = $competence->parent_id
+            ? [$competence->id]
+            : $competence->enfants()->pluck('id')->toArray();
+        // Requete paginee sans filtre de statut (espace admin)
+        $paginator = Service::with(['user', 'fichierPrincipale'])
+            ->whereHas('competences', fn($q) => $q->whereIn('competences.id', $competenceIds))
+            ->paginate(15);
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+            'services' => ServiceResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+            ],
+        ]);
     }
     /**
      * Creer une nouvelle competence
