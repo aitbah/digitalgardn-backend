@@ -43,11 +43,20 @@ class PortefeuilleController extends Controller
         $user = $request->user();
         // Recupere ou cree le portefeuille de l'utilisateur
         $portefeuille = Portefeuille::firstOrCreate(['user_id' => $user->id]);
-        // Recupere toutes les transactions du plus recent au plus ancien
-        $transactions = $portefeuille->transactions()->orderBy('created_at', 'desc')->get();
-        // Retourne les transactions
+        // Recupere les transactions avec filtre optionnel sur le type
+        $paginator = $portefeuille->transactions()
+            ->when($request->type, fn($q, $v) => $q->where('type', $v))
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+        // Retourne les transactions paginee
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
-            'transactions' => TransactionResource::collection($transactions),
+            'transactions' => TransactionResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page'    => $paginator->lastPage(),
+                'total'        => $paginator->total(),
+                'per_page'     => $paginator->perPage(),
+            ],
         ]);
     }
     /**

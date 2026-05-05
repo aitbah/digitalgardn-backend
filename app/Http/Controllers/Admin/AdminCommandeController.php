@@ -7,6 +7,7 @@ use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CommandeResource;
 use App\Models\Commande;
+use Illuminate\Http\Request;
 
 /**
  * Gestion des commandes (espace admin)
@@ -16,13 +17,20 @@ class AdminCommandeController extends Controller
     /**
      * Liste de toutes les commandes
      */
-    public function index()
+    public function index(Request $request)
     {
-        $commandes = Commande::with(['client', 'freelance', 'service.fichierPrincipale'])
+        $paginator = Commande::with(['client', 'freelance', 'service.fichierPrincipale'])
+            ->when($request->statut, fn($q, $v) => $q->where('statut', $v))
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(15);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
-            'commandes' => CommandeResource::collection($commandes),
+            'commandes' => CommandeResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page'    => $paginator->lastPage(),
+                'total'        => $paginator->total(),
+                'per_page'     => $paginator->perPage(),
+            ],
         ]);
     }
 }

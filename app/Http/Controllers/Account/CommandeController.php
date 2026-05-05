@@ -33,16 +33,23 @@ class CommandeController extends Controller
     {
         // Recupere l'utilisateur connecte
         $user = $request->user();
-        // Recupere les commandes ou l'utilisateur est client ou freelance
-        $commandes = Commande::with(['conversation', 'client', 'freelance', 'service.fichierPrincipale'])
+        // Recupere les commandes ou l'utilisateur est client ou freelance, avec filtre optionnel sur le statut
+        $paginator = Commande::with(['conversation', 'client', 'freelance', 'service.fichierPrincipale'])
             ->where(function ($query) use ($user) {
                 $query->where('client_id', $user->id)->orWhere('freelance_id', $user->id);
             })
+            ->when($request->statut, fn($q, $v) => $q->where('statut', $v))
             ->orderByDesc('updated_at')
-            ->get();
-        // Retourne la liste des commandes
+            ->paginate(15);
+        // Retourne la liste des commandes paginee
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
-            'commandes' => CommandeResource::collection($commandes),
+            'commandes' => CommandeResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page'    => $paginator->lastPage(),
+                'total'        => $paginator->total(),
+                'per_page'     => $paginator->perPage(),
+            ],
         ]);
     }
     /**

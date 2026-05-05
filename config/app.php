@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Email du compte proprietaire de la plateforme
+    'owner_email' => env('OWNER_EMAIL', 'digitalgardn@gmail.com'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -19,11 +19,20 @@ class AdminServiceController extends Controller
     /**
      * Liste de tous les services
      */
-    public function index()
+    public function index(Request $request)
     {
-        $services = Service::with(['user', 'fichierPrincipale'])->orderBy('created_at', 'desc')->get();
+        $paginator = Service::with(['user', 'fichierPrincipale'])
+            ->when($request->statut, fn($q, $v) => $q->where('statut', $v))
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
-            'services' => ServiceResource::collection($services),
+            'services' => ServiceResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page'    => $paginator->lastPage(),
+                'total'        => $paginator->total(),
+                'per_page'     => $paginator->perPage(),
+            ],
         ]);
     }
     /**

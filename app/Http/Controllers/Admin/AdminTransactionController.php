@@ -7,6 +7,7 @@ use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TransactionResource;
 use App\Models\Transaction;
+use Illuminate\Http\Request;
 
 /**
  * Gestion des transactions (espace admin)
@@ -16,14 +17,20 @@ class AdminTransactionController extends Controller
     /**
      * Liste de toutes les transactions avec le proprietaire du portefeuille
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Recupere toutes les transactions avec le portefeuille et son utilisateur
-        $transactions = Transaction::with('portefeuille.user')
+        $paginator = Transaction::with('portefeuille.user')
+            ->when($request->type, fn($q, $v) => $q->where('type', $v))
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(15);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
-            'transactions' => TransactionResource::collection($transactions),
+            'transactions' => TransactionResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page'    => $paginator->lastPage(),
+                'total'        => $paginator->total(),
+                'per_page'     => $paginator->perPage(),
+            ],
         ]);
     }
 }

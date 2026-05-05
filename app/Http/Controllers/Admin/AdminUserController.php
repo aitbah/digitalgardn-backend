@@ -23,13 +23,21 @@ class AdminUserController extends Controller
     /**
      * Liste de tous les utilisateurs
      */
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::where('email', '!=', 'yaaza@gmail.com')
+        $paginator = User::where('email', '!=', 'yaaza@gmail.com')
+            ->when($request->status, fn($q, $v) => $q->where('status', $v))
+            ->when($request->role, fn($q, $v) => $q->where('role', $v))
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(15);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
-            'users' => UserResource::collection($users),
+            'users' => UserResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page'    => $paginator->lastPage(),
+                'total'        => $paginator->total(),
+                'per_page'     => $paginator->perPage(),
+            ],
         ]);
     }
     /**

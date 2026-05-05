@@ -28,10 +28,22 @@ class ServiceController extends Controller
     {
         // Recupere le freelance connecte
         $user = $request->user();
-        // Recupere tous ses services avec leur fichier principale
-        $services = Service::with(['fichierPrincipale', 'user'])->where('user_id', $user->id)->orderByDesc('updated_at')->get();
-        // Retourner la liste
-        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['services' => ServiceResource::collection($services)]);
+        // Recupere tous ses services avec filtre optionnel sur le statut
+        $paginator = Service::with(['fichierPrincipale', 'user'])
+            ->where('user_id', $user->id)
+            ->when($request->statut, fn($q, $v) => $q->where('statut', $v))
+            ->orderByDesc('updated_at')
+            ->paginate(15);
+        // Retourner la liste paginee
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+            'services' => ServiceResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page'    => $paginator->lastPage(),
+                'total'        => $paginator->total(),
+                'per_page'     => $paginator->perPage(),
+            ],
+        ]);
     }
     /**
      * Creation d'un service par le freelance

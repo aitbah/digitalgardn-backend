@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ServiceResource;
 use App\Http\Resources\AvisResource;
 use App\Models\Service;
+use Illuminate\Http\Request;
 
 /**
  * Gerer les services publiques
@@ -19,22 +20,21 @@ class ServiceController extends Controller
     /**
      * Liste tous les services
      */
-    public function index()
+    public function index(Request $request)
     {
-        /**
-         * Recupere tous les services publies avec :
-         * - leur utilisateur actif
-         * - leur fichier principale
-         * - categories
-         * - competences
-         */
-        $services = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
+        $paginator = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
             ->where('statut', ServiceStatusState::PUBLIE)
             ->whereHas('user', fn($q) => $q->where('status', UserStatusState::ACTIF))
-            ->get();
-        // transformation via Resource
+            ->when($request->search, fn($q, $v) => $q->where('titre', 'like', "%{$v}%"))
+            ->paginate(15);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
-            'services' => ServiceResource::collection($services),
+            'services' => ServiceResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page'    => $paginator->lastPage(),
+                'total'        => $paginator->total(),
+                'per_page'     => $paginator->perPage(),
+            ],
         ]);
     }
     /**
