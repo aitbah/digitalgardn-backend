@@ -22,8 +22,8 @@ class CompetenceController extends Controller
      */
     public function index(Request $request)
     {
-        // Recupere les competences parents avec leurs enfants actifs, filtrees si search est present
-        $paginator = Competence::whereNull('parent_id')
+        // Requete de base : competences parents actives avec leurs enfants
+        $query = Competence::whereNull('parent_id')
             ->where('est_active', true)
             ->when($request->search, function ($q, $v) {
                 $q->where(function ($inner) use ($v) {
@@ -39,9 +39,16 @@ class CompetenceController extends Controller
                     }
                 },
             ])
-            ->orderBy('ordre')
-            ->paginate(15);
-        // Retourne la structure complete en JSON
+            ->orderBy('ordre');
+        // Si limit est present, retourner un nombre limite sans pagination
+        if ($request->limit) {
+            $competences = $query->limit((int) $request->limit)->get();
+            return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+                'competences' => $competences,
+            ]);
+        }
+        // Sinon paginer normalement
+        $paginator = $query->paginate(15);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'competences' => $paginator->items(),
             'meta' => [

@@ -22,13 +22,24 @@ class ServiceController extends Controller
      */
     public function index(Request $request)
     {
-        $paginator = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
+        // Requete de base : services publies avec utilisateur actif
+        $query = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
             ->where('statut', ServiceStatusState::PUBLIE)
             ->whereHas('user', fn($q) => $q->where('status', UserStatusState::ACTIF))
             ->when($request->search, fn($q, $v) => $q->where('titre', 'like', "%{$v}%"))
             ->when($request->categorie, fn($q, $v) => $q->whereHas('categories', fn($q) => $q->where('slug', $v)))
-            ->when($request->competence, fn($q, $v) => $q->whereHas('competences', fn($q) => $q->where('slug', $v)))
-            ->paginate(15);
+            ->when($request->competence, fn($q, $v) => $q->whereHas('competences', fn($q) => $q->where('slug', $v)));
+
+        // Si limit est present, retourner un nombre limite sans pagination
+        if ($request->limit) {
+            $services = $query->limit((int) $request->limit)->get();
+            return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+                'services' => ServiceResource::collection($services),
+            ]);
+        }
+
+        // Sinon paginer normalement
+        $paginator = $query->paginate(15);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'services' => ServiceResource::collection($paginator->items()),
             'meta' => [

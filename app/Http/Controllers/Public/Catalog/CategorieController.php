@@ -22,8 +22,8 @@ class CategorieController extends Controller
      */
     public function index(Request $request)
     {
-        // Recupere les categories parents avec leurs enfants actifs, filtrees si search est present
-        $paginator = Categorie::whereNull('parent_id')
+        // Requete de base : categories parents actives avec leurs enfants
+        $query = Categorie::whereNull('parent_id')
             ->where('est_active', true)
             ->when($request->search, function ($q, $v) {
                 $q->where(function ($inner) use ($v) {
@@ -39,10 +39,16 @@ class CategorieController extends Controller
                     }
                 },
             ])
-            ->orderBy('ordre')
-            ->paginate(15);
-
-        // Retourne la structure complete en JSON
+            ->orderBy('ordre');
+        // Si limit est present, retourner un nombre limite sans pagination
+        if ($request->limit) {
+            $categories = $query->limit((int) $request->limit)->get();
+            return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+                'categories' => $categories,
+            ]);
+        }
+        // Sinon paginer normalement
+        $paginator = $query->paginate(15);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'categories' => $paginator->items(),
             'meta' => [
