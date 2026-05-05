@@ -10,6 +10,7 @@ use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AvisResource;
 use App\Http\Resources\FreelancerResource;
+use App\Http\Resources\TopFreelancerResource;
 use App\Http\Resources\ServiceResource;
 use App\Models\Service;
 use App\Models\User;
@@ -20,6 +21,41 @@ use Illuminate\Http\Request;
  */
 class FreelancerController extends Controller
 {
+    /**
+     * Retourne une liste des meilleurs freelances actifs
+     */
+    public function index(Request $request)
+    {
+        // Limite configurable, borne entre 1 et 12
+        $limit = max(1, min((int) $request->integer('limit', 3), 12));
+        // Classement base sur note moyenne, nombre total d'avis puis nombre de services publies
+        $freelancers = User::query()
+            ->where('role', UserRoleState::FREELANCE)
+            ->where('status', UserStatusState::ACTIF)
+            ->whereHas('services', fn($query) => $query->where('statut', ServiceStatusState::PUBLIE))
+            ->with(['profil', 'competences' => fn($query) => $query->where('est_active', true)])
+            ->withCount([
+                'services as services_count' => fn($query) => $query->where('statut', ServiceStatusState::PUBLIE),
+            ])
+            ->withSum([
+                'services as total_avis' => fn($query) => $query->where('statut', ServiceStatusState::PUBLIE),
+            ], 'nombre_avis')
+            ->withAvg([
+                'services as note_moyenne' => fn($query) => $query
+                    ->where('statut', ServiceStatusState::PUBLIE)
+                    ->where('nombre_avis', '>', 0),
+            ], 'note_moyenne')
+            ->orderByDesc('note_moyenne')
+            ->orderByDesc('total_avis')
+            ->orderByDesc('services_count')
+            ->limit($limit)
+            ->get();
+
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+            'items' => TopFreelancerResource::collection($freelancers),
+        ]);
+    }
+
     /**
      * Affiche un freelance specifique avec ses services publies pagines
      */

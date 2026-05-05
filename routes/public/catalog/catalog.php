@@ -58,6 +58,8 @@ Route::prefix('competences')
 Route::prefix('freelancers')
     ->controller(FreelancerController::class)
     ->group(function () {
+        // Liste les meilleurs freelances actifs (classement public)
+        Route::get('', 'index');
         // Affiche un freelance specifique avec ses services publies
         Route::get('{user:username}', 'show');
         // Retourne les avis recus par un freelance
