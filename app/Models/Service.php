@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Constants\TableStates\ServiceStatusState;
 use App\Traits\HasSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -83,10 +84,15 @@ class Service extends Model
         /**
          * Avant la mise a jour :
          * - regenerer le slug uniquement si le titre change
+         * - forcer le passage en "en_attente_approbation" si le service etait publie ou rejete
          */
         static::updating(function ($service) {
+            $oldStatut = $service->getOriginal('statut');
             if ($service->isDirty('titre')) {
                 $service->slug = $service->generateSlugUnique($service->titre);
+            }
+            if ($oldStatut === ServiceStatusState::PUBLIE || $oldStatut === ServiceStatusState::REJETE) {
+                $service->statut = ServiceStatusState::EN_ATTENTE_APPROBATION;
             }
         });
         /**
