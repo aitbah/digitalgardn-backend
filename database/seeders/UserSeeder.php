@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Competence;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
@@ -16,15 +17,33 @@ class UserSeeder extends Seeder
         $me = User::create([
             'name' => 'yaaza',
             'username' => 'yaaza',
-            'email' => 'yaaza@gmail.com',
+            'email' => env('OWNER_EMAIL', 'digitalgardn@gmail.com'),
             'role' => 'admin',
-            'password' => 'yaazayaaza',
+            'password' => 'digitalgardn',
             'onboarding_termine' => true,
         ]);
-        $users = User::factory(20)->create();
-        $users = $users->prepend($me);
+        $aitbah = User::create([
+            'name' => 'aitbah',
+            'username' => 'aitbah',
+            'email' => 'aitbah@gmail.com',
+            'role' => 'freelance',
+            'password' => 'aitbahaitbah',
+            'onboarding_termine' => true,
+            'status' => 'actif',
+        ]);
+        // Creer 100 utilisateurs avec des dates d'inscription reparties sur les 6 derniers mois
+        $users = collect();
+        for ($i = 0; $i < 100; $i++) {
+            $createdAt = Carbon::now()->subMonths(rand(0, 5))->subDays(rand(0, 29));
+            $user = User::factory()->create([
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+            $users->push($user);
+        }
+        $users = $users->prepend($aitbah)->prepend($me);
         foreach ($users as $user) {
-            $competencesIds = Competence::whereNotNull('parent_id')->inRandomOrder()->take(rand(1, 5))->pluck('id')->toArray();
+            $competencesIds = Competence::whereNotNull('parent_id')->inRandomOrder()->take(rand(2, 8))->pluck('id')->toArray();
             $user->competences()->attach($competencesIds);
         }
     }

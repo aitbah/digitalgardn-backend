@@ -12,8 +12,8 @@ class CompetenceSeeder extends Seeder
      */
     public function run(): void
     {
-        $parents = Competence::factory(10)->create();
-        for ($i = 0; $i < 30; $i++) {
+        $parents = Competence::factory(20)->create();
+        for ($i = 0; $i < 60; $i++) {
             $parent = $parents->random();
             Competence::factory()->create(['parent_id' => $parent->id]);
         }

@@ -21,6 +21,10 @@ class DatabaseSeeder extends Seeder
             ProfilSeeder::class,
             ServiceSeeder::class,
             ServiceFichierSeeder::class,
+            PortefeuilleSeeder::class,
+            TransactionSeeder::class,
+            CommandeSeeder::class,
+            AvisSeeder::class,
         ]);
     }
 }
