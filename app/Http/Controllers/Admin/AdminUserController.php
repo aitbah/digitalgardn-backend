@@ -69,26 +69,36 @@ class AdminUserController extends Controller
     public function showFreelancer(Request $request, User $user)
     {
         $user->load(['profil', 'competences']);
-        $services = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
+        $paginator = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
             ->where('user_id', $user->id)
-            ->when($request->search, fn($q, $v) => $q->where('titre', 'like', "%{$v}%"))
-            ->when($request->competence, fn($q, $v) => $q->whereHas('competences', fn($q) => $q->where('slug', $v)))
             ->latest('created_at')
-            ->get();
+            ->paginate(15);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'freelancer' => new AdminFreelancerResource($user),
-            'services' => ServiceResource::collection($services),
+            'services' => ServiceResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+            ],
         ]);
     }
 
     /**
      * Avis recus par un freelance (quel que soit son statut)
      */
-    public function avisFreelancer(User $user)
+    public function avisFreelancer(Request $request, User $user)
     {
-        $avis = $user->avis()->with('client')->latest('created_at')->get();
+        $paginator = $user->avis()->with('client')->latest('created_at')->paginate(10);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
-            'avis' => AvisResource::collection($avis),
+            'avis' => AvisResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+            ],
         ]);
     }
 }
