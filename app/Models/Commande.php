@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Commande extends Model
 {
+    use HasFactory;
     // Champs pouvant etre remplis en masse
     protected $fillable = ['client_id', 'freelance_id', 'service_id', 'montant', 'statut', 'instructions', 'date_livraison'];
     // Casts pour les champs montant et date_livraison
