@@ -24,9 +24,15 @@ class AdminUserController extends Controller
      */
     public function index(Request $request)
     {
-        $ownerEmail = config('app.owner_email');
-        $paginator = User::where('email', '!=', $ownerEmail)
-            ->when($request->search, fn($q, $v) => $q->where(fn($q) => $q->where('name', 'like', "%{$v}%")->orWhere('username', 'like', "%{$v}%")->orWhere('email', 'like', "%{$v}%")))
+        $paginator = User::when(
+            $request->search,
+            fn($q, $v) => $q->where(
+                fn($q) => $q
+                    ->where('name', 'like', "%{$v}%")
+                    ->orWhere('username', 'like', "%{$v}%")
+                    ->orWhere('email', 'like', "%{$v}%"),
+            ),
+        )
             ->when($request->status, fn($q, $v) => $q->where('status', $v))
             ->when($request->role, fn($q, $v) => $q->where('role', $v))
             ->orderBy('created_at', 'desc')
@@ -51,14 +57,7 @@ class AdminUserController extends Controller
             return ApiResponse::send(ApiCodes::FORBIDDEN, 403);
         }
         $request->validate([
-            'status' => [
-                'required',
-                'in:' . implode(',', [
-                    UserStatusState::ACTIF,
-                    UserStatusState::INACTIF,
-                    UserStatusState::BANNI,
-                ])
-            ],
+            'status' => ['required', 'in:' . implode(',', [UserStatusState::ACTIF, UserStatusState::INACTIF, UserStatusState::BANNI])],
         ]);
         $user->update(['status' => $request->status]);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['user' => new UserResource($user)]);
