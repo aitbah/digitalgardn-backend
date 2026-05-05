@@ -21,7 +21,7 @@ use Illuminate\Http\Request;
 class FreelancerController extends Controller
 {
     /**
-     * Affiche un freelance specifique avec ses services publies
+     * Affiche un freelance specifique avec ses services publies pagines
      */
     public function show(Request $request, User $user)
     {
@@ -31,34 +31,44 @@ class FreelancerController extends Controller
         }
         // Charger les relations necessaires
         $user->load(['profil', 'competences' => fn($query) => $query->where('est_active', true)]);
-        // Recuperer les services publies avec filtres optionnels
-        $services = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
+        // Recuperer les services publies paginnes
+        $paginator = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
             ->where('user_id', $user->id)
             ->where('statut', ServiceStatusState::PUBLIE)
-            ->when($request->search, fn($q, $v) => $q->where('titre', 'like', "%{$v}%"))
-            ->when($request->competence, fn($q, $v) => $q->whereHas('competences', fn($q) => $q->where('slug', $v)))
             ->latest('created_at')
-            ->get();
+            ->paginate(15);
         // Retourner les donnees du freelance et de ses services publies
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'freelancer' => new FreelancerResource($user),
-            'services' => ServiceResource::collection($services),
+            'services' => ServiceResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+            ],
         ]);
     }
     /**
-     * Retourne les avis recus par un freelance
+     * Retourne les avis recus par un freelance avec pagination
      */
-    public function avis(User $user)
+    public function avis(Request $request, User $user)
     {
         // Limiter l'acces aux freelances actifs uniquement
         if ($user->role !== UserRoleState::FREELANCE || $user->status !== UserStatusState::ACTIF) {
             return ApiResponse::send(ApiCodes::NOT_FOUND, 404);
         }
         // Recuperer les avis avec le client associe, du plus recent au plus ancien
-        $avis = $user->avis()->with('client')->latest('created_at')->get();
+        $paginator = $user->avis()->with('client')->latest('created_at')->paginate(10);
         // Retourner les avis avec les details du client
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
-            'avis' => AvisResource::collection($avis),
+            'avis' => AvisResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+            ],
         ]);
     }
 }
