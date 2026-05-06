@@ -23,11 +23,7 @@ class AdminCompetenceController extends Controller
      */
     public function index()
     {
-        $competences = Competence::with('parent')
-            ->orderByRaw('COALESCE(parent_id, id)')
-            ->orderByRaw('parent_id IS NOT NULL')
-            ->orderBy('ordre')
-            ->get();
+        $competences = Competence::with('parent')->orderByRaw('COALESCE(parent_id, id)')->orderByRaw('parent_id IS NOT NULL')->orderBy('ordre')->get();
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['competences' => $competences]);
     }
     /**
@@ -46,9 +42,7 @@ class AdminCompetenceController extends Controller
     public function servicesParCompetence(Request $request, Competence $competence)
     {
         // Recupere les IDs : enfant direct ou tous les enfants du parent (quel que soit le statut)
-        $competenceIds = $competence->parent_id
-            ? [$competence->id]
-            : $competence->enfants()->pluck('id')->toArray();
+        $competenceIds = $competence->parent_id ? [$competence->id] : $competence->enfants()->pluck('id')->toArray();
         // Requete paginee sans filtre de statut (espace admin)
         $paginator = Service::with(['user', 'fichierPrincipale'])
             ->whereHas('competences', fn($q) => $q->whereIn('competences.id', $competenceIds))

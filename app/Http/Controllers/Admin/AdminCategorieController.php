@@ -23,11 +23,7 @@ class AdminCategorieController extends Controller
      */
     public function index()
     {
-        $categories = Categorie::with('parent')
-            ->orderByRaw('COALESCE(parent_id, id)')
-            ->orderByRaw('parent_id IS NOT NULL')
-            ->orderBy('ordre')
-            ->get();
+        $categories = Categorie::with('parent')->orderByRaw('COALESCE(parent_id, id)')->orderByRaw('parent_id IS NOT NULL')->orderBy('ordre')->get();
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['categories' => $categories]);
     }
     /**
@@ -47,9 +43,7 @@ class AdminCategorieController extends Controller
     public function servicesParCategorie(Request $request, Categorie $categorie)
     {
         // Recupere les IDs : enfant direct ou tous les enfants du parent (quel que soit le statut)
-        $categorieIds = $categorie->parent_id
-            ? [$categorie->id]
-            : $categorie->enfants()->pluck('id')->toArray();
+        $categorieIds = $categorie->parent_id ? [$categorie->id] : $categorie->enfants()->pluck('id')->toArray();
         // Requete paginee sans filtre de statut (espace admin)
         $paginator = Service::with(['user', 'fichierPrincipale'])
             ->whereHas('categories', fn($q) => $q->whereIn('categories.id', $categorieIds))
