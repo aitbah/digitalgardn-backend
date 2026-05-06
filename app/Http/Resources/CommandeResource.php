@@ -23,6 +23,8 @@ class CommandeResource extends JsonResource
             'freelance_id' => $this->freelance_id,
             'service_id' => $this->service_id,
             'montant' => $this->montant,
+            'commission' => $this->commission,
+            'montant_net' => $this->montant_net,
             'statut' => $this->statut,
             'instructions' => $this->instructions,
             'date_livraison' => $this->date_livraison,

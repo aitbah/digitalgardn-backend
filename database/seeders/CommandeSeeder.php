@@ -2,6 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Constants\PlatformConfig;
+use App\Constants\TableStates\CommandeStatusState;
+use App\Constants\TableStates\TransactionTypeState;
 use App\Models\Commande;
 use App\Models\Conversation;
 use App\Models\Message;
@@ -27,8 +30,14 @@ class CommandeSeeder extends Seeder
         $clients = User::where('role', 'client')->get();
         $freelances = User::where('role', 'freelance')->get();
         $aitbah = User::where('username', 'aitbah')->first();
+        $platformOwner = PlatformConfig::getOwner();
 
         if ($clients->isEmpty() || $freelances->isEmpty()) {
+            Model::reguard();
+            return;
+        }
+
+        if (!$platformOwner) {
             Model::reguard();
             return;
         }
@@ -45,17 +54,21 @@ class CommandeSeeder extends Seeder
                     continue;
                 }
                 $createdAt = Carbon::now()->subMonths(rand(0, 5))->subDays(rand(0, 29));
-                $montant = $service->prix ?? fake()->randomFloat(2, 50, 5000);
+                $montant = (float) $service->prix_base;
+                $commission = round($montant * PlatformConfig::COMMISSION_RATE, 2);
+                $montantNet = round($montant - $commission, 2);
                 $commande = Commande::factory()->create([
                     'client_id' => $client->id,
                     'freelance_id' => $aitbah->id,
                     'service_id' => $service->id,
                     'montant' => $montant,
+                    'commission' => $commission,
+                    'montant_net' => $montantNet,
                     'created_at' => $createdAt,
                     'updated_at' => $createdAt,
                 ]);
                 $this->creerConversationEtMessages($commande, $client, $aitbah, $createdAt);
-                $this->creerTransactions($commande, $portefeuilles, $montant);
+                $this->creerTransactions($commande, $portefeuilles, $platformOwner->id);
             }
         }
 
@@ -68,17 +81,21 @@ class CommandeSeeder extends Seeder
                 continue;
             }
             $createdAt = Carbon::now()->subMonths(rand(0, 5))->subDays(rand(0, 29));
-            $montant = $service->prix ?? fake()->randomFloat(2, 50, 5000);
+            $montant = (float) $service->prix_base;
+            $commission = round($montant * PlatformConfig::COMMISSION_RATE, 2);
+            $montantNet = round($montant - $commission, 2);
             $commande = Commande::factory()->create([
                 'client_id' => $client->id,
                 'freelance_id' => $freelance->id,
                 'service_id' => $service->id,
                 'montant' => $montant,
+                'commission' => $commission,
+                'montant_net' => $montantNet,
                 'created_at' => $createdAt,
                 'updated_at' => $createdAt,
             ]);
             $this->creerConversationEtMessages($commande, $client, $freelance, $createdAt);
-            $this->creerTransactions($commande, $portefeuilles, $montant);
+            $this->creerTransactions($commande, $portefeuilles, $platformOwner->id);
         }
 
         Model::reguard();
@@ -120,37 +137,51 @@ class CommandeSeeder extends Seeder
     /**
      * Cree les transactions associees a la commande selon son statut
      */
-    private function creerTransactions(Commande $commande, $portefeuilles, float $montant): void
+    private function creerTransactions(Commande $commande, $portefeuilles, int $platformOwnerId): void
     {
         $clientPortefeuille = $portefeuilles->get($commande->client_id);
         $freelancePortefeuille = $portefeuilles->get($commande->freelance_id);
+        $platformPortefeuille = $portefeuilles->get($platformOwnerId);
 
-        if ($commande->statut === 'terminee') {
-            if ($clientPortefeuille) {
-                Transaction::create([
-                    'portefeuille_id' => $clientPortefeuille->id,
-                    'commande_id' => $commande->id,
-                    'type' => 'achat',
-                    'montant' => $montant,
-                    'created_at' => $commande->created_at,
-                ]);
-            }
+        // Achat initial cote client
+        if ($clientPortefeuille) {
+            Transaction::create([
+                'portefeuille_id' => $clientPortefeuille->id,
+                'commande_id' => $commande->id,
+                'type' => TransactionTypeState::ACHAT,
+                'montant' => $commande->montant,
+                'created_at' => $commande->created_at,
+            ]);
+        }
+
+        // Commission plateforme
+        if ($platformPortefeuille) {
+            Transaction::create([
+                'portefeuille_id' => $platformPortefeuille->id,
+                'commande_id' => $commande->id,
+                'type' => TransactionTypeState::COMMISSION,
+                'montant' => $commande->commission,
+                'created_at' => $commande->created_at,
+            ]);
+        }
+
+        if ($commande->statut === CommandeStatusState::TERMINEE) {
             if ($freelancePortefeuille) {
                 Transaction::create([
                     'portefeuille_id' => $freelancePortefeuille->id,
                     'commande_id' => $commande->id,
-                    'type' => 'gain',
-                    'montant' => $montant,
+                    'type' => TransactionTypeState::GAIN,
+                    'montant' => $commande->montant_net,
                     'created_at' => $commande->created_at,
                 ]);
             }
-        } elseif ($commande->statut === 'annulee') {
+        } elseif ($commande->statut === CommandeStatusState::ANNULEE) {
             if ($clientPortefeuille) {
                 Transaction::create([
                     'portefeuille_id' => $clientPortefeuille->id,
                     'commande_id' => $commande->id,
-                    'type' => 'remboursement',
-                    'montant' => $montant,
+                    'type' => TransactionTypeState::REMBOURSEMENT,
+                    'montant' => $commande->montant,
                     'created_at' => $commande->created_at,
                 ]);
             }

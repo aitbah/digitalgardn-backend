@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Constants\PlatformConfig;
 use App\Constants\TableStates\CommandeStatusState;
 use App\Constants\TableStates\ServiceStatusState;
 use App\Constants\TableStates\TransactionTypeState;
@@ -17,6 +18,7 @@ use App\Models\Commande;
 use App\Models\Portefeuille;
 use App\Models\Service;
 use App\Models\Transaction;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -72,34 +74,52 @@ class CommandeController extends Controller
         }
         // Montant de la commande base sur le prix du service
         $montant = (float) $service->prix_base;
+        // Calcul de la commission plateforme (10%) et du montant net freelance (90%)
+        $commission = round($montant * PlatformConfig::COMMISSION_RATE, 2);
+        $montantNet = round($montant * (1 - PlatformConfig::COMMISSION_RATE), 2);
+        // Recupere le proprietaire de la plateforme par son email de config
+        $owner = PlatformConfig::getOwner();
         // Execute l'achat dans une transaction DB pour garder la coherence
-        $commande = DB::transaction(function () use ($user, $service, $data, $montant) {
+        $commande = DB::transaction(function () use ($user, $service, $data, $montant, $commission, $montantNet, $owner) {
             $clientPortefeuille = Portefeuille::firstOrCreate(['user_id' => $user->id]);
             $freelancePortefeuille = Portefeuille::firstOrCreate(['user_id' => $service->user_id]);
+            $plateformePortefeuille = Portefeuille::firstOrCreate(['user_id' => $owner->id]);
             $clientPortefeuille = Portefeuille::whereKey($clientPortefeuille->id)->lockForUpdate()->first();
             $freelancePortefeuille = Portefeuille::whereKey($freelancePortefeuille->id)->lockForUpdate()->first();
+            $plateformePortefeuille = Portefeuille::whereKey($plateformePortefeuille->id)->lockForUpdate()->first();
             // Stoppe la creation si le client n'a pas assez de solde
-            if (!$clientPortefeuille || !$freelancePortefeuille || (float) $clientPortefeuille->solde_disponible < $montant) {
+            if (!$clientPortefeuille || !$freelancePortefeuille || !$plateformePortefeuille || (float) $clientPortefeuille->solde_disponible < $montant) {
                 return null;
             }
-            // Cree la commande
+            // Cree la commande avec commission et montant_net
             $commande = Commande::create([
                 'client_id' => $user->id,
                 'freelance_id' => $service->user_id,
                 'service_id' => $service->id,
                 'montant' => $montant,
+                'commission' => $commission,
+                'montant_net' => $montantNet,
                 'instructions' => $data['instructions'] ?? null,
                 'date_livraison' => Carbon::now()->addDays((int) $service->delai_livraison),
             ]);
-            // Met a jour les soldes en attente pour les deux parties
+            // client : solde_disponible - montant, solde_en_attente + montant
             $clientPortefeuille->decrement('solde_disponible', $montant);
             $clientPortefeuille->increment('solde_en_attente', $montant);
-            $freelancePortefeuille->increment('solde_en_attente', $montant);
-            // Cree les traces de transaction cote client
+            // freelance : solde_en_attente + montant_net (90%)
+            $freelancePortefeuille->increment('solde_en_attente', $montantNet);
+            // plateforme : solde_en_attente + commission (10%)
+            $plateformePortefeuille->increment('solde_en_attente', $commission);
+            // Transaction client (achat du montant total)
             $clientPortefeuille->transactions()->create([
                 'commande_id' => $commande->id,
                 'type' => TransactionTypeState::ACHAT,
                 'montant' => $montant,
+            ]);
+            // Transaction plateforme (commission en attente)
+            $plateformePortefeuille->transactions()->create([
+                'commande_id' => $commande->id,
+                'type' => TransactionTypeState::COMMISSION,
+                'montant' => $commission,
             ]);
             // Cree conversation liee a la commande
             $conversation = $commande->conversation()->create([
@@ -186,30 +206,34 @@ class CommandeController extends Controller
     /**
      * Debloque les fonds apres terminee
      *
-     * lors de l'achat :
-     * client.solde_disponible    - montant
-     * client.solde_en_attente    + montant
-     * freelance.solde_en_attente + montant
-     *
      * lors de terminee :
-     * client.solde_en_attente    - montant
-     * freelance.solde_en_attente - montant
-     * freelance.solde_disponible + montant
+     * client.solde_en_attente      - montant
+     * freelance.solde_en_attente   - montant_net
+     * freelance.solde_disponible   + montant_net
+     * plateforme.solde_en_attente  - commission
+     * plateforme.solde_disponible  + commission
      */
     private function debloquer(Commande $commande): void
     {
-        // Retire de solde_en_attente du client
-        Portefeuille::where('user_id', $commande->client_id)->decrement('solde_en_attente', (float) $commande->montant);
-        // Retire de solde_en_attente du freelance
-        Portefeuille::where('user_id', $commande->freelance_id)->decrement('solde_en_attente', (float) $commande->montant);
-        // Ajoute a solde_disponible du freelance
-        Portefeuille::where('user_id', $commande->freelance_id)->increment('solde_disponible', (float) $commande->montant);
-        // Enregistre la transaction
+        $montant = (float) $commande->montant;
+        $montantNet = (float) $commande->montant_net;
+        $commission = (float) $commande->commission;
+        // Recupere l'id du portefeuille plateforme
+        $owner = PlatformConfig::getOwner();
+        // Retire du solde_en_attente du client
+        Portefeuille::where('user_id', $commande->client_id)->decrement('solde_en_attente', $montant);
+        // Retire du solde_en_attente du freelance et credite son solde_disponible
+        Portefeuille::where('user_id', $commande->freelance_id)->decrement('solde_en_attente', $montantNet);
+        Portefeuille::where('user_id', $commande->freelance_id)->increment('solde_disponible', $montantNet);
+        // Retire du solde_en_attente plateforme et credite son solde_disponible
+        Portefeuille::where('user_id', $owner->id)->decrement('solde_en_attente', $commission);
+        Portefeuille::where('user_id', $owner->id)->increment('solde_disponible', $commission);
+        // Enregistre la transaction de gain pour le freelance
         Transaction::create([
             'portefeuille_id' => Portefeuille::where('user_id', $commande->freelance_id)->value('id'),
             'commande_id' => $commande->id,
             'type' => TransactionTypeState::GAIN,
-            'montant' => $commande->montant,
+            'montant' => $montantNet,
         ]);
         // Incremente le nombre de ventes pour le service via sa relation
         $commande->service()->increment('ventes');
@@ -218,24 +242,31 @@ class CommandeController extends Controller
      * Rembourse le client apres annulee
      *
      * lors de annulee :
-     * client.solde_en_attente    - montant
-     * client.solde_disponible    + montant
-     * freelance.solde_en_attente - montant
+     * client.solde_en_attente      - montant
+     * client.solde_disponible      + montant
+     * freelance.solde_en_attente   - montant_net
+     * plateforme.solde_en_attente  - commission
      */
     private function rembourser(Commande $commande): void
     {
-        // Retire de solde_en_attente du freelance
-        Portefeuille::where('user_id', $commande->freelance_id)->decrement('solde_en_attente', (float) $commande->montant);
-        // Retire de solde_en_attente du client
-        Portefeuille::where('user_id', $commande->client_id)->decrement('solde_en_attente', (float) $commande->montant);
-        // Rembourse le client sur solde_disponible
-        Portefeuille::where('user_id', $commande->client_id)->increment('solde_disponible', (float) $commande->montant);
-        // Enregistre la transaction
+        $montant = (float) $commande->montant;
+        $montantNet = (float) $commande->montant_net;
+        $commission = (float) $commande->commission;
+        // Recupere l'id du portefeuille plateforme
+        $owner = PlatformConfig::getOwner();
+        // Retire du solde_en_attente du freelance (sans versement)
+        Portefeuille::where('user_id', $commande->freelance_id)->decrement('solde_en_attente', $montantNet);
+        // Retire du solde_en_attente de la plateforme (sans versement)
+        Portefeuille::where('user_id', $owner->id)->decrement('solde_en_attente', $commission);
+        // Rembourse le client : retire de en_attente et credite disponible
+        Portefeuille::where('user_id', $commande->client_id)->decrement('solde_en_attente', $montant);
+        Portefeuille::where('user_id', $commande->client_id)->increment('solde_disponible', $montant);
+        // Enregistre la transaction de remboursement pour le client
         Transaction::create([
             'portefeuille_id' => Portefeuille::where('user_id', $commande->client_id)->value('id'),
             'commande_id' => $commande->id,
             'type' => TransactionTypeState::REMBOURSEMENT,
-            'montant' => $commande->montant,
+            'montant' => $montant,
         ]);
     }
 }

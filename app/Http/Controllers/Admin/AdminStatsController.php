@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Constants\PlatformConfig;
 use App\Constants\TableStates\UserStatusState;
 use App\Constants\TableStates\ServiceStatusState;
 use App\Constants\TableStates\CommandeStatusState;
@@ -13,6 +14,7 @@ use App\Http\Resources\ServiceResource;
 use App\Http\Resources\UserResource;
 use App\Models\Avis;
 use App\Models\Commande;
+use App\Models\Portefeuille;
 use App\Models\Service;
 use App\Models\User;
 
@@ -26,6 +28,8 @@ class AdminStatsController extends Controller
      */
     public function stats()
     {
+        $ownerPortefeuille = Portefeuille::where('user_id', PlatformConfig::getOwner()->id)->first();
+
         $stats = [
             'utilisateurs' => [
                 'total' => User::count(),
@@ -50,6 +54,10 @@ class AdminStatsController extends Controller
             'avis' => [
                 'total' => Avis::count(),
                 'note_moyenne' => round(Avis::avg('note') ?? 0, 1),
+            ],
+            'treasury' => [
+                'solde_disponible' => $ownerPortefeuille->solde_disponible ?? 0,
+                'solde_en_attente' => $ownerPortefeuille->solde_en_attente ?? 0,
             ],
         ];
 
@@ -87,19 +95,9 @@ class AdminStatsController extends Controller
     {
         $debut = now()->subMonths(5)->startOfMonth();
         // Inscriptions mensuelles
-        $rawUsers = User::selectRaw("DATE_FORMAT(created_at, '%Y-%m') as mois_key, COUNT(*) as total")
-            ->where('created_at', '>=', $debut)
-            ->groupBy('mois_key')
-            ->orderBy('mois_key')
-            ->get()
-            ->keyBy('mois_key');
+        $rawUsers = User::selectRaw("DATE_FORMAT(created_at, '%Y-%m') as mois_key, COUNT(*) as total")->where('created_at', '>=', $debut)->groupBy('mois_key')->orderBy('mois_key')->get()->keyBy('mois_key');
         // Commandes mensuelles
-        $rawCommandes = Commande::selectRaw("DATE_FORMAT(created_at, '%Y-%m') as mois_key, COUNT(*) as total")
-            ->where('created_at', '>=', $debut)
-            ->groupBy('mois_key')
-            ->orderBy('mois_key')
-            ->get()
-            ->keyBy('mois_key');
+        $rawCommandes = Commande::selectRaw("DATE_FORMAT(created_at, '%Y-%m') as mois_key, COUNT(*) as total")->where('created_at', '>=', $debut)->groupBy('mois_key')->orderBy('mois_key')->get()->keyBy('mois_key');
         $inscriptions = [];
         $commandes = [];
         for ($i = 0; $i < 6; $i++) {
@@ -115,4 +113,3 @@ class AdminStatsController extends Controller
         ]);
     }
 }
-

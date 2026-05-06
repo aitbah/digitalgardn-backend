@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->id();
             $table->foreignId('portefeuille_id')->constrained()->restrictOnDelete();
             $table->foreignId('commande_id')->nullable()->constrained()->nullOnDelete();
-            $table->enum('type', ['recharge', 'achat', 'gain', 'remboursement']);
+            $table->enum('type', ['recharge', 'achat', 'gain', 'remboursement', 'commission']);
             $table->decimal('montant', 15, 2);
             $table->timestamp('created_at')->useCurrent();
         });

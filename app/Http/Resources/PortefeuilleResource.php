@@ -33,6 +33,7 @@ class PortefeuilleResource extends JsonResource
                     'username' => $this->user->username,
                     'avatar_url' => $this->user->avatar_url,
                     'role' => $this->user->role,
+                    'is_platform_owner' => $this->user->email === config('app.owner_email'),
                 ];
             }),
         ];

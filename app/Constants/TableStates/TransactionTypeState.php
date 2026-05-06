@@ -11,4 +11,5 @@ class TransactionTypeState
     public const GAIN = 'gain';
     public const ACHAT = 'achat';
     public const REMBOURSEMENT = 'remboursement';
+    public const COMMISSION = 'commission';
 }

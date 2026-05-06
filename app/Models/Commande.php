@@ -15,10 +15,12 @@ class Commande extends Model
 {
     use HasFactory;
     // Champs pouvant etre remplis en masse
-    protected $fillable = ['client_id', 'freelance_id', 'service_id', 'montant', 'statut', 'instructions', 'date_livraison'];
-    // Casts pour les champs montant et date_livraison
+    protected $fillable = ['client_id', 'freelance_id', 'service_id', 'montant', 'commission', 'montant_net', 'statut', 'instructions', 'date_livraison'];
+    // Casts pour les champs montant, commission, montant_net et date_livraison
     protected $casts = [
         'montant' => 'decimal:2',
+        'commission' => 'decimal:2',
+        'montant_net' => 'decimal:2',
         'date_livraison' => 'datetime',
     ];
     /**

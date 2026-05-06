@@ -16,6 +16,8 @@ return new class extends Migration {
             $table->foreignId('freelance_id')->constrained('users')->restrictOnDelete();
             $table->foreignId('service_id')->constrained()->restrictOnDelete();
             $table->decimal('montant', 15, 2);
+            $table->decimal('commission', 15, 2)->default(0);
+            $table->decimal('montant_net', 15, 2)->default(0);
             $table->enum('statut', ['en_attente', 'en_cours', 'livree', 'en_revision', 'terminee', 'annulee'])->default('en_attente');
             $table->text('instructions')->nullable();
             $table->unsignedInteger('revisions_utilisees')->default(0);
