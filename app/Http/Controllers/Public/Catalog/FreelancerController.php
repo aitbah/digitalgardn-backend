@@ -33,7 +33,7 @@ class FreelancerController extends Controller
             ->where('role', UserRoleState::FREELANCE)
             ->where('status', UserStatusState::ACTIF)
             ->whereHas('services', fn($query) => $query->where('statut', ServiceStatusState::PUBLIE))
-            ->with(['profil', 'competences' => fn($query) => $query->where('est_active', true)])
+            ->with(['profil', 'competences' => fn($query) => $query->where('est_active', true), 'langues'])
             ->withCount([
                 'services as services_count' => fn($query) => $query->where('statut', ServiceStatusState::PUBLIE),
             ])
@@ -66,7 +66,7 @@ class FreelancerController extends Controller
             return ApiResponse::send(ApiCodes::NOT_FOUND, 404);
         }
         // Charger les relations necessaires
-        $user->load(['profil', 'competences' => fn($query) => $query->where('est_active', true)]);
+        $user->load(['profil', 'competences' => fn($query) => $query->where('est_active', true), 'langues']);
         // Recuperer les services publies paginnes
         $paginator = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
             ->where('user_id', $user->id)

@@ -68,7 +68,7 @@ class AdminUserController extends Controller
      */
     public function showFreelancer(Request $request, User $user)
     {
-        $user->load(['profil', 'competences']);
+        $user->load(['profil', 'competences', 'langues']);
         $paginator = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
             ->where('user_id', $user->id)
             ->latest('created_at')

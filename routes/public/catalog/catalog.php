@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Public\Catalog\CategorieController;
 use App\Http\Controllers\Public\Catalog\CompetenceController;
 use App\Http\Controllers\Public\Catalog\FreelancerController;
+use App\Http\Controllers\Public\Catalog\LangueController;
 use App\Http\Controllers\Public\Catalog\ServiceController;
 
 /**
@@ -53,6 +54,18 @@ Route::prefix('competences')
     });
 
 /**
+ * Routes publiques pour les langues
+ */
+Route::prefix('langues')
+    ->controller(LangueController::class)
+    ->group(function () {
+        // Liste toutes les langues
+        Route::get('', 'index');
+        // Affiche une langue specifique
+        Route::get('{langue}', 'show');
+    });
+
+/**
  * Routes publiques pour les freelances
  */
 Route::prefix('freelancers')
@@ -65,4 +78,3 @@ Route::prefix('freelancers')
         // Retourne les avis recus par un freelance
         Route::get('{user:username}/avis', 'avis');
     });
-
