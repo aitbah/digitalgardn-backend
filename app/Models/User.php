@@ -88,6 +88,13 @@ class User extends Authenticatable
         return $this->belongsToMany(Competence::class)->orderBy('ordre');
     }
     /**
+     * Relation : un utilisateur appartient a plusieurs langues
+     */
+    public function langues()
+    {
+        return $this->belongsToMany(Langue::class)->orderBy('nom');
+    }
+    /**
      * Relation : conversations initiees par l'utilisateur
      */
     public function conversationsSent()

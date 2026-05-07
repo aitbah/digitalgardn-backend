@@ -31,6 +31,13 @@ class FreelancerResource extends JsonResource
                     'slug' => $competence->slug,
                 ])->values(),
             ),
+            'langues' => $this->whenLoaded(
+                'langues',
+                fn() => $this->langues->map(fn($langue) => [
+                    'id' => $langue->id,
+                    'nom' => $langue->nom,
+                ])->values(),
+            ),
         ];
     }
 }

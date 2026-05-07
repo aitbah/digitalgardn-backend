@@ -32,6 +32,7 @@ class UserResource extends JsonResource
             'updated_at' => $this->updated_at,
             'profil' => $this->when($this->role === UserRoleState::FREELANCE, new ProfilResource($this->profil)),
             'competences' => $this->when($this->role === UserRoleState::FREELANCE, $this->competences?->pluck('id')),
+            'langues' => $this->when($this->role === UserRoleState::FREELANCE, $this->langues?->pluck('id')),
         ];
     }
 }
