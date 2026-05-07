@@ -78,12 +78,19 @@ class MessageController extends Controller
             ]);
             return $message;
         });
-        // Si la conversation devient visible pour la premiere fois, diffuser l'evenement correspondant
-        if ($isFirstMessage) {
-            broadcast(new ConversationCreated($conversation))->toOthers();
+        // Si la creation du message a echoue, retourner une erreur
+        if (!$message) {
+            return ApiResponse::send(ApiCodes::BAD_REQUEST, 400);
         }
-        // Broadcast du message aux deux participants de la conversation
-        broadcast(new MessageSent($message))->toOthers();
+        // Diffuser la creation de la conversation si c'est le premier message et que la conversation n'avait pas encore ete diffusee
+        DB::afterCommit(function () use ($conversation, $isFirstMessage, $message) {
+            // Si la conversation devient visible pour la premiere fois, diffuser l'evenement correspondant
+            if ($isFirstMessage) {
+                broadcast(new ConversationCreated($conversation))->toOthers();
+            }
+            // Broadcast du message aux deux participants de la conversation
+            broadcast(new MessageSent($message))->toOthers();
+        });
         // Retourner le message cree
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['message' => new MessageResource($message)]);
     }
