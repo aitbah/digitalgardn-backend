@@ -12,6 +12,7 @@ use App\Models\Categorie;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Gestion CRUD des categories (espace admin)
@@ -23,7 +24,8 @@ class AdminCategorieController extends Controller
      */
     public function index()
     {
-        $categories = Categorie::with('parent')->orderByRaw('COALESCE(parent_id, id)')->orderByRaw('parent_id IS NOT NULL')->orderBy('ordre')->get();
+        $ids = collect(DB::select("CALL ordered_hierarchy('categories')"))->pluck('id');
+        $categories = Categorie::with("parent")->whereIn('id', $ids)->get()->sortBy(fn($c) => $ids->search($c->id))->values();
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['categories' => $categories]);
     }
     /**
