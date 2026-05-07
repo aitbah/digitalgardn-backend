@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Langue;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class LangueSeeder extends Seeder
 {
@@ -28,7 +29,7 @@ class LangueSeeder extends Seeder
         ];
 
         foreach ($langues as $nom) {
-            Langue::firstOrCreate(['nom' => $nom]);
+            Langue::firstOrCreate(['nom' => $nom, 'slug' => Str::slug($nom)]);
         }
     }
 }
