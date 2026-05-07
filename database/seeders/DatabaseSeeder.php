@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             CompetenceSeeder::class,
+            LangueSeeder::class,
             CategorieSeeder::class,
             UserSeeder::class,
             ProfilSeeder::class,
