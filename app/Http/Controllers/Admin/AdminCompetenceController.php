@@ -12,6 +12,7 @@ use App\Models\Competence;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Gestion CRUD des competences (espace admin)
@@ -23,7 +24,8 @@ class AdminCompetenceController extends Controller
      */
     public function index()
     {
-        $competences = Competence::with('parent')->orderByRaw('COALESCE(parent_id, id)')->orderByRaw('parent_id IS NOT NULL')->orderBy('ordre')->get();
+        $ids = collect(DB::select("CALL ordered_hierarchy('competences')"))->pluck('id');
+        $competences = Competence::with("parent")->whereIn('id', $ids)->get()->sortBy(fn($c) => $ids->search($c->id))->values();
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['competences' => $competences]);
     }
     /**
