@@ -6,6 +6,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use App\Http\Middleware\Auth\ActivityMiddleware;
 use App\Http\Middleware\Auth\ApiGuestMiddleware;
 use App\Http\Middleware\Auth\RoleMiddleware;
+use App\Http\Middleware\Auth\StatusMiddleware;
 use App\Helpers\ApiCodes;
 use App\Helpers\ApiResponse;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
@@ -35,6 +36,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'isGuest' => ApiGuestMiddleware::class,
             // Mettre a jour la derniere activite de l'utilisateur
             'activity' => ActivityMiddleware::class,
+            // Bloquer les utilisateurs inactifs ou bannis
+            'status' => StatusMiddleware::class,
             // Verifier le role de l'utilisateur authentifie
             'role' => RoleMiddleware::class,
         ]);
