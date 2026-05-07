@@ -23,12 +23,13 @@ class ServiceController extends Controller
     public function index(Request $request)
     {
         // Requete de base : services publies avec utilisateur actif
-        $query = Service::with(['user', 'fichierPrincipale', 'categories', 'competences'])
+        $query = Service::with(['user.langues', 'fichierPrincipale', 'categories', 'competences'])
             ->where('statut', ServiceStatusState::PUBLIE)
             ->whereHas('user', fn($q) => $q->where('status', UserStatusState::ACTIF))
             ->when($request->search, fn($q, $v) => $q->where('titre', 'like', "%{$v}%"))
             ->when($request->categorie, fn($q, $v) => $q->whereHas('categories', fn($q) => $q->where('slug', $v)))
-            ->when($request->competence, fn($q, $v) => $q->whereHas('competences', fn($q) => $q->where('slug', $v)));
+            ->when($request->competence, fn($q, $v) => $q->whereHas('competences', fn($q) => $q->where('slug', $v)))
+            ->when($request->langue, fn($q, $v) => $q->whereHas('user.langues', fn($q) => $q->where('slug', $v)));
 
         // Si limit est present, retourner un nombre limite sans pagination
         if ($request->limit) {
