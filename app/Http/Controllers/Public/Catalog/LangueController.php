@@ -43,12 +43,4 @@ class LangueController extends Controller
             ],
         ]);
     }
-
-    /**
-     * Affiche une langue specifique
-     */
-    public function show(Langue $langue)
-    {
-        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['langue' => new LangueResource($langue)]);
-    }
 }

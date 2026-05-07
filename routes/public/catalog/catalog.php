@@ -61,8 +61,6 @@ Route::prefix('langues')
     ->group(function () {
         // Liste toutes les langues
         Route::get('', 'index');
-        // Affiche une langue specifique
-        Route::get('{langue}', 'show');
     });
 
 /**
