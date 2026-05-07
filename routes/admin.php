@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AdminServiceController;
 use App\Http\Controllers\Admin\AdminCommandeController;
 use App\Http\Controllers\Admin\AdminCategorieController;
 use App\Http\Controllers\Admin\AdminCompetenceController;
+use App\Http\Controllers\Admin\AdminLangueController;
 use App\Http\Controllers\Admin\AdminPortefeuilleController;
 use App\Http\Controllers\Admin\AdminTransactionController;
 use App\Http\Controllers\Admin\AdminAvisController;
@@ -58,6 +59,14 @@ Route::prefix('admin')->group(function () {
         Route::get('/{competence:slug}/services', [AdminCompetenceController::class, 'servicesParCompetence']);
         Route::post('/{competence}', [AdminCompetenceController::class, 'update']);
         Route::delete('/{competence}', [AdminCompetenceController::class, 'destroy']);
+    });
+    // Gestion des langues
+    Route::prefix('langues')->group(function () {
+        Route::get('/', [AdminLangueController::class, 'index']);
+        Route::post('/', [AdminLangueController::class, 'store']);
+        Route::get('/{langue}', [AdminLangueController::class, 'show']);
+        Route::post('/{langue}', [AdminLangueController::class, 'update']);
+        Route::delete('/{langue}', [AdminLangueController::class, 'destroy']);
     });
     // Gestion des portefeuilles
     Route::get('/portefeuilles', [AdminPortefeuilleController::class, 'index']);
