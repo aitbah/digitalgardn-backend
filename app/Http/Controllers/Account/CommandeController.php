@@ -18,7 +18,6 @@ use App\Models\Commande;
 use App\Models\Portefeuille;
 use App\Models\Service;
 use App\Models\Transaction;
-use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
