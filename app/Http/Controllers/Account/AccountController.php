@@ -11,6 +11,7 @@ use App\Http\Requests\Account\ChangePasswordRequest;
 use App\Http\Requests\Account\UpdateInfoRequest;
 use App\Http\Requests\Account\UploadAvatarRequest;
 use App\Http\Requests\Freelance\Catalog\SyncCompetencesRequest;
+use App\Http\Requests\Freelance\Catalog\SyncLanguesRequest;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -130,6 +131,20 @@ class AccountController extends Controller
         $competencesIds = $request->validated('competences');
         // Supprime les anciennes relations et ajoute les nouvelles
         $user->competences()->sync($competencesIds);
+        // Retourne une response succes
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['user' => new UserResource($user)]);
+    }
+    /**
+     * Gestion des langues de l'utilisateur connecte
+     */
+    public function syncLangues(SyncLanguesRequest $request)
+    {
+        // Recupere l'utilisateur connecte
+        $user = $request->user();
+        // Recupere les IDs des langues validees
+        $languesIds = $request->validated('langues');
+        // Supprime les anciennes relations et ajoute les nouvelles
+        $user->langues()->sync($languesIds);
         // Retourne une response succes
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['user' => new UserResource($user)]);
     }

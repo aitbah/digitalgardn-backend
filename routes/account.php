@@ -39,6 +39,8 @@ Route::controller(AccountController::class)
             Route::patch('switch-to-freelance', 'switchToFreelance');
             // Synchronise les competences de l'utilisateur connecte (freelance uniquement)
             Route::put('competences', 'syncCompetences')->middleware('role:' . UserRoleState::FREELANCE);
+            // Synchronise les langues de l'utilisateur connecte (freelance uniquement)
+            Route::put('langues', 'syncLangues')->middleware('role:' . UserRoleState::FREELANCE);
             // Desactive le compte utilisateur s'il est actif
             Route::patch('deactivate-account', 'deactivateAccount');
             // Supprime le compte utilisateur connecte

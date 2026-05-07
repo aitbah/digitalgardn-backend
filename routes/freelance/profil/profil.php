@@ -19,4 +19,8 @@ Route::controller(ProfilController::class)
          * Gestion des competences de services
          */
         Route::put('competences', 'syncCompetences');
+        /**
+         * Gestion des langues du freelance
+         */
+        Route::put('langues', 'syncLangues');
     });
