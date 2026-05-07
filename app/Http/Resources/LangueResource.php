@@ -20,6 +20,7 @@ class LangueResource extends JsonResource
         return [
             'id' => $this->id,
             'nom' => $this->nom,
+            'slug' => $this->slug,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
