@@ -9,6 +9,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
+        DB::unprepared("DROP TRIGGER IF EXISTS auto_deactivate_new_parent_categories;");
         DB::unprepared("
             CREATE TRIGGER auto_deactivate_new_parent_categories BEFORE INSERT ON categories
             FOR EACH ROW BEGIN
@@ -23,6 +24,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        DB::unprepared('DROP TRIGGER IF EXISTS auto_deactivate_new_parent_categories;');
+        DB::unprepared("DROP TRIGGER IF EXISTS auto_deactivate_new_parent_categories;");
     }
 };
