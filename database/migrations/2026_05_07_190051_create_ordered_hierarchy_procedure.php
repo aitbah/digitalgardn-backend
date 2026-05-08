@@ -9,6 +9,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
+        DB::unprepared('DROP PROCEDURE IF EXISTS ordered_hierarchy');
         DB::unprepared("
             CREATE PROCEDURE ordered_hierarchy(IN table_name VARCHAR(64))
             BEGIN
