@@ -61,7 +61,7 @@ class Competence extends Model
     public function getIconeUrlAttribute()
     {
         // Utilise la methode getImageUrl du Trait  pour generer l'URL complete
-        return $this->getImageUrl('icone', 'icones/competences/default.webp');
+        return $this->getImageUrl('icone', 'icones/competences/default.avif');
     }
     /**
      * Evenements du modele Competence
