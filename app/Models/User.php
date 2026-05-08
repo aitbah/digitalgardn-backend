@@ -133,7 +133,7 @@ class User extends Authenticatable
     public function getAvatarUrlAttribute()
     {
         // Utilise la methode getImageUrl du Trait  pour generer l'URL complete
-        return $this->getImageUrl('avatar', 'avatars/default.webp');
+        return $this->getImageUrl('avatar', 'avatars/default.jpg');
     }
     /**
      * Evenements du modele User
