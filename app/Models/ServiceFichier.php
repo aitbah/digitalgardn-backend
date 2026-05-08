@@ -36,7 +36,7 @@ class ServiceFichier extends Model
     public function getCheminUrlAttribute()
     {
         // Utilise la methode getImageUrl du Trait  pour generer l'URL complete
-        return $this->getImageUrl('chemin', 'services/images/default.webp');
+        return $this->getImageUrl('chemin', 'services/images/default.avif');
     }
     /**
      * Evenements du modele ServiceFichier
