@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Service;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Http\UploadedFile;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\ServiceFichier>
@@ -19,7 +19,7 @@ class ServiceFichierFactory extends Factory
     {
         return [
             'chemin' => "",
-            'type' => $this->faker->randomElement(['image']),
+            'type' => 'image',
             'ordre' => $this->faker->numberBetween(0, 5),
             'est_principale' => false,
         ];
