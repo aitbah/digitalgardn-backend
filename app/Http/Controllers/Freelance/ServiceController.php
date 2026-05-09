@@ -160,31 +160,55 @@ class ServiceController extends Controller
      */
     public function syncFichiers(Service $service, SyncFichiersRequest $request)
     {
-        // Nettoyer les fichiers existants
-        $fichiersExists = $service->fichiers;
-        // Parcourir chaque fichier
-        foreach ($fichiersExists as $fichier) {
-            // Supprimer le fichier
-            $fichier->delete();
-        }
-        // Recupere les fichiers valides
-        $fichiers = $request->validated('fichiers');
+        $validated = $request->validated();
+        $existingIds = collect($validated['existing_fichiers'] ?? [])->unique()->values();
+        $existingOrder = $validated['existing_fichiers_order'] ?? [];
+        $newOrder = $validated['fichiers_order'] ?? [];
+        // Supprimer seulement les fichiers retires du formulaire.
+        $service->fichiers()
+            ->whereNotIn('id', $existingIds)
+            ->get()
+            ->each(fn($fichier) => $fichier->delete());
+        // Reordonner les fichiers existants conserves.
+        $service->fichiers()
+            ->whereIn('id', $existingIds)
+            ->get()
+            ->each(function ($fichier) use ($existingOrder) {
+                $ordre = (int) ($existingOrder[$fichier->id] ?? 0);
+                $fichier->update([
+                    'ordre' => $ordre,
+                    'est_principale' => $ordre === 0,
+                ]);
+            });
+        // Recupere les nouveaux fichiers valides
+        $fichiers = $validated['fichiers'] ?? [];
         // Preparer les donnees a inserer
         $data = [];
-        // Parcourir chaque fichier
+        // Parcourir chaque nouveau fichier
         foreach ($fichiers as $index => $fichier) {
+            $ordre = (int) ($newOrder[$index] ?? $index);
             // Stocke le fichier et recupere le chemin
             $chemin = $fichier->store('services/images', 'public');
             // Ajouter les informations de chaque fichier
             $data[] = [
                 'chemin' => $chemin,
-                'ordre' => $index,
-                'est_principale' => $index === 0,
+                'ordre' => $ordre,
+                'est_principale' => $ordre === 0,
             ];
         }
         // Cree plusieures enregistrements d'un coup
-        $service->fichiers()->createMany($data);
+        if (!empty($data)) {
+            $service->fichiers()->createMany($data);
+        }
+        // Si aucun fichier n'est marque comme principale, definir le premier comme principale
+        if (!$service->fichiers()->where('est_principale', true)->exists()) {
+            $first = $service->fichiers()->orderBy('ordre')->first();
+            if ($first) {
+                $first->update(['ordre' => 0, 'est_principale' => true]);
+            }
+        }
+
         // Retourne une response succes
-        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['serviceStatut' => $service->statut]);
+        return ApiResponse::send(ApiCodes::SUCCESS, 200);
     }
 }
