@@ -22,11 +22,58 @@ class AdminCompetenceController extends Controller
     /**
      * Liste toutes les competences (parents et enfants)
      */
-    public function index()
+    public function index(Request $request)
     {
-        $ids = collect(DB::select("CALL ordered_hierarchy('competences')"))->pluck('id');
-        $competences = Competence::with("parent")->whereIn('id', $ids)->get()->sortBy(fn($c) => $ids->search($c->id))->values();
-        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['competences' => $competences]);
+        // Recuperer les IDs ordonnes par la procedure SQL
+        $allIds = collect(DB::select("CALL ordered_hierarchy('competences')"))->pluck('id');
+        // Definir la logique de filtrage (Recherche et Statut)
+        $applyFilters = function ($query) use ($request) {
+            return $query
+                ->when($request->search, function ($q, $v) {
+                    $q->where(function ($sub) use ($v) {
+                        $sub->where('nom', 'like', "%{$v}%")->orWhere('description', 'like', "%{$v}%");
+                    });
+                })
+                ->when($request->filled('statut'), function ($q) use ($request) {
+                    $status = match ($request->statut) {
+                        'active' => true,
+                        'inactive' => false,
+                        default => null,
+                    };
+                    if ($status !== null) {
+                        $q->where('est_active', $status);
+                    }
+                });
+        };
+        // Calculer les IDs des parents filtres pour la pagination avec l'ordre de la procedure SQL
+        $parentIds = $applyFilters(Competence::query())
+            ->whereIn('id', $allIds)
+            ->whereNull('parent_id')
+            ->orderByRaw('FIELD(id, ' . $allIds->implode(',') . ')')
+            ->pluck('id');
+        // Parametres de pagination
+        $perPage = 15;
+        $currentPage = (int) $request->get('page', 1);
+        $pagedParentIds = $parentIds->forPage($currentPage, $perPage);
+        // Requete finale : Recuperer parents et enfants avec les memes filtres
+        // On applique $applyFilters ici aussi pour que les enfants non-actifs soient exclus
+        $competences = $applyFilters(Competence::with(['parent']))
+            ->where(function ($q) use ($pagedParentIds) {
+                $q->whereIn('id', $pagedParentIds)->orWhereIn('parent_id', $pagedParentIds);
+            })
+            ->orderByRaw('FIELD(id, ' . $allIds->implode(',') . ')')
+            ->get();
+
+        // Retourner la reponse
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+            'competences' => $competences,
+            'meta' => [
+                'current_page' => $currentPage,
+                'last_page' => (int) ceil($parentIds->count() / $perPage),
+                'total' => $parentIds->count(),
+                'per_page' => $perPage,
+            ],
+        ]);
     }
     /**
      * Detail d'une competence (quel que soit son statut)
