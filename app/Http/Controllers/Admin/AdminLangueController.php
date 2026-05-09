@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\StoreLangueRequest;
 use App\Http\Requests\Admin\UpdateLangueRequest;
 use App\Http\Resources\LangueResource;
 use App\Models\Langue;
+use Illuminate\Http\Request;
 
 /**
  * Gestion CRUD des langues (espace admin)
@@ -18,10 +19,20 @@ class AdminLangueController extends Controller
     /**
      * Liste toutes les langues
      */
-    public function index()
+    public function index(Request $request)
     {
-        $langues = Langue::orderBy('nom')->get();
-        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['langues' => LangueResource::collection($langues)]);
+        // Requete de base avec filtrage de recherche
+        $paginator = Langue::query()->when($request->search, fn($q, $v) => $q->where('nom', 'like', "%{$v}%"))->orderBy('nom')->paginate(15);
+
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+            'langues' => LangueResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+            ],
+        ]);
     }
 
     /**
