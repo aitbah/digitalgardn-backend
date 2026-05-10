@@ -29,7 +29,11 @@ class ServiceController extends Controller
             ->when($request->search, fn($q, $v) => $q->where('titre', 'like', "%{$v}%"))
             ->when($request->categorie, fn($q, $v) => $q->whereHas('categories', fn($q) => $q->where('slug', $v)))
             ->when($request->competence, fn($q, $v) => $q->whereHas('competences', fn($q) => $q->where('slug', $v)))
-            ->when($request->langue, fn($q, $v) => $q->whereHas('user.langues', fn($q) => $q->where('slug', $v)));
+            ->when($request->langue, fn($q, $v) => $q->whereHas('user.langues', fn($q) => $q->where('slug', $v)))
+            ->orderByDesc('ventes')
+            ->orderByDesc('note_moyenne')
+            ->orderByDesc('nombre_avis')
+            ->latest();
         // Si limit est present, retourner un nombre limite sans pagination
         if ($request->limit) {
             $services = $query->limit((int) $request->limit)->get();
@@ -86,7 +90,7 @@ class ServiceController extends Controller
         $paginator = $service->avis()
             ->with('client')
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate(3);
         // Retourne les avis au format JSON avec le code HTTP 200
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'avis' => AvisResource::collection($paginator->items()),
