@@ -30,7 +30,6 @@ class ServiceController extends Controller
             ->when($request->categorie, fn($q, $v) => $q->whereHas('categories', fn($q) => $q->where('slug', $v)))
             ->when($request->competence, fn($q, $v) => $q->whereHas('competences', fn($q) => $q->where('slug', $v)))
             ->when($request->langue, fn($q, $v) => $q->whereHas('user.langues', fn($q) => $q->where('slug', $v)));
-
         // Si limit est present, retourner un nombre limite sans pagination
         if ($request->limit) {
             $services = $query->limit((int) $request->limit)->get();
@@ -38,7 +37,6 @@ class ServiceController extends Controller
                 'services' => ServiceResource::collection($services),
             ]);
         }
-
         // Sinon paginer normalement
         $paginator = $query->paginate(15);
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
