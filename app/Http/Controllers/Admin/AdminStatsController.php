@@ -8,6 +8,7 @@ use App\Constants\TableStates\ServiceStatusState;
 use App\Constants\TableStates\CommandeStatusState;
 use App\Helpers\ApiCodes;
 use App\Helpers\ApiResponse;
+use App\Http\Resources\AvisResource;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CommandeResource;
 use App\Http\Resources\ServiceResource;
@@ -64,7 +65,7 @@ class AdminStatsController extends Controller
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['stats' => $stats]);
     }
     /**
-     * Activite recente : derniers services en attente + derniers inscrits + dernieres commandes
+     * Activite recente : derniers services en attente + derniers inscrits + dernieres commandes + derniers avis
      */
     public function activite()
     {
@@ -81,11 +82,17 @@ class AdminStatsController extends Controller
             ->latest('created_at')
             ->limit(5)
             ->get();
-
+        // 5 derniers avis laisses sur la plateforme
+        $avis = Avis::with(['client', 'freelance', 'service.fichierPrincipale'])
+            ->latest('created_at')
+            ->limit(5)
+            ->get();
+        // Retourne les activites recentes avec les details
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'services' => ServiceResource::collection($services),
             'users' => UserResource::collection($users),
             'commandes' => CommandeResource::collection($commandes),
+            'avis' => AvisResource::collection($avis),
         ]);
     }
     /**
