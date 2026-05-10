@@ -45,10 +45,6 @@ Backend de l'application Digitalgardn, une plateforme de mise en relation entre 
     - Resources dedies pour la normalisation des donnees de messagerie.
     - Validation robuste des messages et creation de conversations.
 
-- ✅ **Qualite du Code et Organisation**
-    - Utilisation de Traits PHP pour un code propre et reutilisable.
-    - Structure de projet claire et code source commente.
-
 - ✅ **Portefeuille & Finance**
     - Creation automatique du portefeuille a l'inscription.
     - Controller, resources et routes pour la gestion du portefeuille.
@@ -75,6 +71,8 @@ Backend de l'application Digitalgardn, une plateforme de mise en relation entre 
     - Affichage du profil avec ses services publies.
 
 - ✅ **Organisation et Qualite du Code**
+    - Utilisation de Traits PHP pour un code propre et reutilisable.
+    - Structure de projet claire et code source commente.
     - Constantes TableStates pour roles, statuts et types (remplacement des chaines hardcodees).
     - Trait HasSlug pour la generation automatique de slug sur Categorie et Competence.
     - Reorganisation de la structure des routes par domaine (auth, account, freelance/, public/, admin/).
@@ -87,8 +85,60 @@ Backend de l'application Digitalgardn, une plateforme de mise en relation entre 
     - AdminCommandeController : Liste des commandes avec details.
     - AdminCategorieController : CRUD complet avec Form Requests (StoreCategorieRequest, UpdateCategorieRequest).
     - AdminCompetenceController : CRUD complet avec Form Requests (StoreCompetenceRequest, UpdateCompetenceRequest).
+    - Controllers admin pour avis, portefeuilles, transactions et langues.
+    - Endpoints admin de detail pour services, categories, competences et freelances.
+    - AdminStatsController enrichi avec commandes par statut, avis, tresorerie, activite recente et tendances mensuelles.
+    - Filtres `search`, `statut`, `status`, `role`, `type` et pagination dans les listes admin.
     - Seeder du compte administrateur initial.
     - Protection des routes via middleware `role:admin`.
+
+- ✅ **Catalogue Public Enrichi**
+    - Endpoints show par slug pour categories et competences.
+    - Endpoint public des meilleurs freelances actifs avec TopFreelancerResource.
+    - Pagination des services et avis sur les profils freelances publics.
+    - Parametre `limit` optionnel sur categories, competences, services et freelances.
+    - Filtrage des services publics par categorie, competence et langue.
+
+- ✅ **Gestion des Langues**
+    - Tables `langues` et `langue_user` avec modele Langue.
+    - Generation automatique des slugs de langues.
+    - LangueResource et exposition des slugs dans les resources.
+    - Synchronisation des langues pour les utilisateurs freelances.
+    - CRUD admin complet des langues avec StoreLangueRequest et UpdateLangueRequest.
+    - Seeder LangueSeeder et association des langues dans UserSeeder.
+
+- ✅ **Finance Plateforme et Commission**
+    - Configuration `owner_email` pour identifier le proprietaire de la plateforme.
+    - Commission plateforme centralisee avec `PlatformConfig::COMMISSION_RATE`.
+    - Ajout des champs `commission` et `montant_net` aux commandes.
+    - Ajout du type de transaction `commission`.
+    - Deblocage des gains freelance et commission plateforme lors de la finalisation d'une commande.
+    - Remboursement client et annulation des montants en attente lors d'une commande annulee.
+
+- ✅ **Fichiers, Images et Stockage**
+    - Upload multipart des icones categories et competences avec validation fichier.
+    - Nettoyage des fichiers en cascade via les events des modeles User, Service, Categorie, Competence et ServiceFichier.
+    - Messages avec fichiers joints, nom original et URL publique.
+    - Synchronisation des fichiers de service avec reordonnancement, conservation des fichiers existants et suppression selective.
+    - Images par defaut en `avif` pour categories, competences et fichiers de service, avatar par defaut en `jpg`.
+
+- ✅ **Hierarchie, Triggers et Pagination**
+    - Procedure SQL `ordered_hierarchy` pour ordonner categories et competences hierarchiques.
+    - Triggers de desactivation automatique des categories et competences parentes.
+    - Integration de la procedure dans les listes admin categories et competences.
+    - Correction de recreation/suppression des procedures et triggers dans les migrations.
+
+- ✅ **Securite et Middlewares**
+    - Middleware `status` pour bloquer les comptes inactifs ou bannis sur les routes protegees.
+    - Reorganisation des middlewares par role et statut dans les routes account et api.
+    - Protection des routes messages par roles client et freelance.
+    - Conditions de securite ajustees pour activation, desactivation, suppression et protection du proprietaire plateforme.
+
+- ✅ **Seeders et Factories**
+    - Factories et seeders pour Avis, Commande, Portefeuille et Transaction.
+    - Donnees de demo plus volumineuses pour alimenter les dashboards et la pagination.
+    - Commandes seed avec conversations, messages et transactions associees.
+    - Utilisation de `OWNER_EMAIL` dans UserSeeder pour l'administrateur proprietaire.
 
 ---
 
@@ -138,6 +188,10 @@ Reverb est la couche WebSocket temps reel globale du projet, et ne se limite pas
 - `PATCH /api/me/account/info` - Mettre a jour les informations
 - `PATCH /api/me/account/avatar` - Telecharger un avatar
 - `PATCH /api/me/account/password` - Changer le mot de passe
+- `PATCH /api/me/complete-onboarding` - Finaliser l'onboarding
+- `PATCH /api/me/switch-to-freelance` - Passer en role freelance durant l'onboarding
+- `PUT /api/me/competences` - Synchroniser les competences du freelance
+- `PUT /api/me/langues` - Synchroniser les langues du freelance
 - `PATCH /api/me/account/activate` - Activer le compte freelance
 - `PATCH /api/me/account/deactivate` - Desactiver le compte freelance
 - `DELETE /api/me/account` - Supprimer le compte
@@ -147,6 +201,7 @@ Reverb est la couche WebSocket temps reel globale du projet, et ne se limite pas
 - `GET /api/me/profil` - Consulter le profil
 - `PATCH /api/me/profil` - Mettre a jour le profil
 - `POST /api/me/profil/competences` - Synchroniser les competences
+- `PUT /api/me/profil/langues` - Synchroniser les langues
 
 ### Services (Freelance)
 
@@ -154,14 +209,27 @@ Reverb est la couche WebSocket temps reel globale du projet, et ne se limite pas
 - `POST /api/me/services` - Creer un service
 - `GET /api/me/services/{slug}` - Consulter un service
 - `PATCH /api/me/services/{slug}` - Modifier un service
+- `PATCH /api/me/services/{slug}/status` - Changer le statut d'un service
+- `PUT /api/me/services/{slug}/categories` - Synchroniser les categories d'un service
+- `PUT /api/me/services/{slug}/competences` - Synchroniser les competences d'un service
+- `PUT /api/me/services/{slug}/fichiers` - Synchroniser les fichiers d'un service
 - `DELETE /api/me/services/{slug}` - Supprimer un service
 
 ### Catalogue Public
 
 - `GET /api/categories` - Lister les categories
+- `GET /api/categories/{categorie:slug}` - Consulter une categorie
+- `GET /api/categories/{categorie}/services` - Lister les services d'une categorie
 - `GET /api/services` - Lister tous les services publies
 - `GET /api/services/{slug}` - Consulter un service public
+- `GET /api/services/{slug}/avis` - Lister les avis d'un service
 - `GET /api/competences` - Lister les competences
+- `GET /api/competences/{competence:slug}` - Consulter une competence
+- `GET /api/competences/{competence}/services` - Lister les services d'une competence
+- `GET /api/langues` - Lister les langues
+- `GET /api/freelancers` - Lister les meilleurs freelances actifs
+- `GET /api/freelancers/{username}` - Consulter le profil public d'un freelance
+- `GET /api/freelancers/{username}/avis` - Lister les avis recus par un freelance
 
 ### Messagerie
 
@@ -169,13 +237,6 @@ Reverb est la couche WebSocket temps reel globale du projet, et ne se limite pas
 - `POST /api/me/conversations` - Creer une nouvelle conversation
 - `GET /api/me/conversations/{conversation}/messages` - Recuperer les messages d'une conversation
 - `POST /api/me/conversations/{conversation}/messages` - Envoyer un message
-
-### Catalogue Public (additions)
-
-- `GET /api/categories/{categorie}/services` - Lister les services d'une categorie
-- `GET /api/competences/{competence}/services` - Lister les services d'une competence
-- `GET /api/freelancers/{username}` - Consulter le profil public d'un freelance
-- `GET /api/services/{slug}/avis` - Lister les avis d'un service
 
 ### Portefeuille
 
@@ -194,16 +255,35 @@ Reverb est la couche WebSocket temps reel globale du projet, et ne se limite pas
 ### Administration
 
 - `GET /api/admin/stats` - Statistiques globales
+- `GET /api/admin/stats/activite` - Recuperer l'activite recente
+- `GET /api/admin/stats/tendances` - Recuperer les tendances mensuelles
 - `GET /api/admin/users` - Lister les utilisateurs
 - `PATCH /api/admin/users/{user}/status` - Modifier le statut d'un utilisateur
+- `GET /api/admin/freelancers/{username}` - Consulter un freelance
+- `GET /api/admin/freelancers/{username}/avis` - Lister les avis d'un freelance
 - `GET /api/admin/services` - Lister les services
+- `GET /api/admin/services/{slug}` - Consulter un service
+- `GET /api/admin/services/{slug}/avis` - Lister les avis d'un service
 - `PATCH /api/admin/services/{service}/status` - Modifier le statut d'un service
 - `GET /api/admin/commandes` - Lister les commandes
 - `GET /api/admin/categories` - Lister les categories
 - `POST /api/admin/categories` - Creer une categorie
-- `PUT /api/admin/categories/{categorie}` - Modifier une categorie
+- `GET /api/admin/categories/{slug}` - Consulter une categorie
+- `GET /api/admin/categories/{slug}/services` - Lister les services d'une categorie
+- `POST /api/admin/categories/{categorie}` - Modifier une categorie avec support multipart
 - `DELETE /api/admin/categories/{categorie}` - Supprimer une categorie
 - `GET /api/admin/competences` - Lister les competences
 - `POST /api/admin/competences` - Creer une competence
-- `PUT /api/admin/competences/{competence}` - Modifier une competence
+- `GET /api/admin/competences/{slug}` - Consulter une competence
+- `GET /api/admin/competences/{slug}/services` - Lister les services d'une competence
+- `POST /api/admin/competences/{competence}` - Modifier une competence avec support multipart
 - `DELETE /api/admin/competences/{competence}` - Supprimer une competence
+- `GET /api/admin/langues` - Lister les langues cote admin
+- `POST /api/admin/langues` - Creer une langue
+- `GET /api/admin/langues/{langue}` - Consulter une langue
+- `POST /api/admin/langues/{langue}` - Modifier une langue
+- `DELETE /api/admin/langues/{langue}` - Supprimer une langue
+- `GET /api/admin/portefeuilles` - Lister les portefeuilles
+- `GET /api/admin/transactions` - Lister les transactions
+- `GET /api/admin/avis` - Lister les avis
+- `DELETE /api/admin/avis/{avis}` - Supprimer un avis
