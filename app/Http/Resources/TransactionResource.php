@@ -30,6 +30,7 @@ class TransactionResource extends JsonResource
                     'username' => $user->username,
                     'avatar_url' => $user->avatar_url,
                     'role' => $user->role,
+                    'is_platform_owner' => $user->email === config('app.owner_email'),
                 ];
             }),
         ];
