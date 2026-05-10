@@ -40,6 +40,7 @@ class AvisResource extends JsonResource
                 return [
                     'id' => $this->service->id,
                     'titre' => $this->service->titre,
+                    'description' => $this->service->description,
                     'slug' => $this->service->slug,
                     'fichierPrincipale' => $this->service->fichierPrincipale ? [
                         'chemin_url' => $this->service->fichierPrincipale->chemin_url,
