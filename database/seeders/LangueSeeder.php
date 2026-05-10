@@ -31,5 +31,14 @@ class LangueSeeder extends Seeder
         foreach ($langues as $nom) {
             Langue::firstOrCreate(['nom' => $nom, 'slug' => Str::slug($nom)]);
         }
+
+        for ($i = count($langues) + 1; $i <= 100; $i++) {
+            $nom = 'Langue ' . str_pad((string) $i, 3, '0', STR_PAD_LEFT);
+
+            Langue::firstOrCreate([
+                'nom' => $nom,
+                'slug' => Str::slug($nom),
+            ]);
+        }
     }
 }
