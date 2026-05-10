@@ -17,6 +17,8 @@ Route::prefix('dashboard')
         Route::get('stats', 'stats');
         // Retourne les commandes recentes du freelance
         Route::get('commandes-recentes', 'commandesRecentes');
+        // Retourne les avis recents du freelance
+        Route::get('avis-recentes', 'avisRecentes');
         // Retourne les revenus mensuels sur les 6 derniers mois
         Route::get('revenus-mensuels', 'revenuesMensuels');
     });
