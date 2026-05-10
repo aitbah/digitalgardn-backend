@@ -37,6 +37,7 @@ class AdminUserController extends Controller
             ->when($request->role, fn($q, $v) => $q->where('role', $v))
             ->orderBy('created_at', 'desc')
             ->paginate(15);
+        // Retourne les utilisateurs avec les informations de pagination
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'users' => UserResource::collection($paginator->items()),
             'meta' => [
@@ -53,13 +54,17 @@ class AdminUserController extends Controller
      */
     public function updateStatus(Request $request, User $user)
     {
+        // Protection du compte proprietaire contre toute modification de statut
         if ($user->email === config('app.owner_email')) {
             return ApiResponse::send(ApiCodes::FORBIDDEN, 403);
         }
+        // Validation du statut
         $request->validate([
             'status' => ['required', 'in:' . implode(',', [UserStatusState::ACTIF, UserStatusState::INACTIF, UserStatusState::BANNI])],
         ]);
+        // Mise a jour du statut de l'utilisateur
         $user->update(['status' => $request->status]);
+        // Retourne l'utilisateur mis a jour
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['user' => new UserResource($user)]);
     }
 
@@ -73,6 +78,7 @@ class AdminUserController extends Controller
             ->where('user_id', $user->id)
             ->latest('created_at')
             ->paginate(15);
+        // Retourne le profil du freelance avec ses services et les informations de pagination
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'freelancer' => new AdminFreelancerResource($user),
             'services' => ServiceResource::collection($paginator->items()),
@@ -90,7 +96,9 @@ class AdminUserController extends Controller
      */
     public function avisFreelancer(Request $request, User $user)
     {
+        // Recupere les avis recus par le freelance avec pagination
         $paginator = $user->avis()->with('client')->latest('created_at')->paginate(10);
+        // Retourne les avis du freelance avec les informations de pagination
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'avis' => AvisResource::collection($paginator->items()),
             'meta' => [

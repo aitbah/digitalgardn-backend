@@ -83,13 +83,19 @@ class ServiceController extends Controller
             return ApiResponse::send(ApiCodes::NOT_FOUND, 404);
         }
         // Recupere les avis du service avec le client charge
-        $avis = $service->avis()
+        $paginator = $service->avis()
             ->with('client')
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(10);
         // Retourne les avis au format JSON avec le code HTTP 200
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
-            'avis' => AvisResource::collection($avis),
+            'avis' => AvisResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+            ],
         ]);
     }
 }

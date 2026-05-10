@@ -21,11 +21,13 @@ class AdminServiceController extends Controller
      */
     public function index(Request $request)
     {
+        // Recupere les services avec pagination et possibilite de filtrer par titre et statut
         $paginator = Service::with(['user', 'fichierPrincipale'])
             ->when($request->search, fn($q, $v) => $q->where('titre', 'like', "%{$v}%"))
             ->when($request->statut, fn($q, $v) => $q->where('statut', $v))
             ->orderBy('created_at', 'desc')
             ->paginate(15);
+        // Retourne les services avec les informations de pagination
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'services' => ServiceResource::collection($paginator->items()),
             'meta' => [
@@ -41,7 +43,9 @@ class AdminServiceController extends Controller
      */
     public function show(Service $service)
     {
+        // Charge les relations du service
         $service->load(['user', 'fichiers', 'fichierPrincipale', 'categories', 'competences']);
+        // Retourne le service avec ses relations
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['service' => new ServiceResource($service)]);
     }
     /**
@@ -49,8 +53,18 @@ class AdminServiceController extends Controller
      */
     public function avis(Service $service)
     {
-        $avis = $service->avis()->with('client')->orderBy('created_at', 'desc')->get();
-        return ApiResponse::send(ApiCodes::SUCCESS, 200, ['avis' => AvisResource::collection($avis)]);
+        // Recupere les avis du service avec pagination
+        $paginator = $service->avis()->with('client')->orderBy('created_at', 'desc')->paginate(10);
+        // Retourne les avis avec les informations de pagination
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+            'avis' => AvisResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
+            ],
+        ]);
     }
 
     /**
@@ -58,10 +72,13 @@ class AdminServiceController extends Controller
      */
     public function updateStatus(Request $request, Service $service)
     {
+        // Valide les donnees de la requete
         $request->validate([
             'statut' => ['required', 'in:' . ServiceStatusState::PUBLIE . ',' . ServiceStatusState::REJETE],
         ]);
+        // Met a jour le statut du service
         $service->update(['statut' => $request->statut]);
+        // Retourne le service mis a jour
         return ApiResponse::send(ApiCodes::SUCCESS, 200, ['service' => new ServiceResource($service)]);
     }
 }
