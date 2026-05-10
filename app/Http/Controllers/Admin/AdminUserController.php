@@ -24,6 +24,7 @@ class AdminUserController extends Controller
      */
     public function index(Request $request)
     {
+        // Requete de base : tous les utilisateurs sauf le proprietaire
         $paginator = User::when(
             $request->search,
             fn($q, $v) => $q->where(
@@ -32,10 +33,17 @@ class AdminUserController extends Controller
                     ->orWhere('username', 'like', "%{$v}%")
                     ->orWhere('email', 'like', "%{$v}%"),
             ),
-        )
+            )
             ->when($request->status, fn($q, $v) => $q->where('status', $v))
             ->when($request->role, fn($q, $v) => $q->where('role', $v))
-            ->orderBy('created_at', 'desc')
+            ->when(
+                $request->sort === 'recent',
+                fn($q) => $q->orderByDesc('derniere_activite'),
+                fn($q) => $q
+                    ->orderByRaw('derniere_activite IS NULL DESC')
+                    ->orderBy('derniere_activite')
+                    ->orderByDesc('created_at'),
+            )
             ->paginate(15);
         // Retourne les utilisateurs avec les informations de pagination
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [

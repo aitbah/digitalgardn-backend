@@ -26,6 +26,9 @@ class UserResource extends JsonResource
             'role' => $this->role,
             'status' => $this->status,
             'derniere_activite' => $this->derniere_activite,
+            'jours_inactif' => $this->derniere_activite
+                ? (int) $this->derniere_activite->copy()->startOfDay()->diffInDays(now()->startOfDay())
+                : null,
             'onboarding_termine' => $this->onboarding_termine,
             'avatar' => $this->avatar,
             'avatar_url' => $this->avatar_url,
