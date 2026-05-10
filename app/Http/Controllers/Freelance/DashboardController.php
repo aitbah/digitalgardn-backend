@@ -7,8 +7,10 @@ use App\Constants\TableStates\ServiceStatusState;
 use App\Constants\TableStates\TransactionTypeState;
 use App\Helpers\ApiCodes;
 use App\Helpers\ApiResponse;
+use App\Http\Resources\AvisResource;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CommandeResource;
+use App\Models\Avis;
 use App\Models\Commande;
 use App\Models\Portefeuille;
 use App\Models\Service;
@@ -96,6 +98,23 @@ class DashboardController extends Controller
         // Retourne les commandes au format JSON avec le code HTTP 200
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'commandes' => CommandeResource::collection($commandes),
+        ]);
+    }
+    /**
+     * Retourne les avis recents du freelance (5 derniers)
+     */
+    public function avisRecentes(Request $request)
+    {
+        $user = $request->user();
+        // Recupere les 5 derniers avis recus par le freelance avec le client et le service
+        $avis = Avis::with(['client', 'service.fichierPrincipale'])
+            ->where('freelance_id', $user->id)
+            ->latest('created_at')
+            ->take(5)
+            ->get();
+        // Retourne les avis au format JSON avec le code HTTP 200
+        return ApiResponse::send(ApiCodes::SUCCESS, 200, [
+            'avis' => AvisResource::collection($avis),
         ]);
     }
     /**
