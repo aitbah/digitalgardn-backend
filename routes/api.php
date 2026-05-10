@@ -10,7 +10,7 @@ use App\Constants\TableStates\UserRoleState;
 // Inclusion des routes d'authentification
 require __DIR__ . '/auth.php';
 // Inclusion des routes publiques des catalogues
-require __DIR__ . '/public/catalog/catalog.php';
+require __DIR__ . '/public/catalog.php';
 
 /**
  * Routes protegees par :
