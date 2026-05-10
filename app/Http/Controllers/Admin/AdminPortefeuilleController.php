@@ -24,6 +24,7 @@ class AdminPortefeuilleController extends Controller
             ->when($request->search, fn($q, $v) => $q->whereHas('user', fn($q) => $q->where('name', 'like', "%{$v}%")->orWhere('email', 'like', "%{$v}%")->orWhere('username', 'like', "%{$v}%")))
             ->orderBy('created_at', 'desc')
             ->paginate(15);
+        // Retourne les portefeuilles avec les informations de pagination
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'portefeuilles' => PortefeuilleResource::collection($paginator->items()),
             'meta' => [

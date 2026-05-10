@@ -19,11 +19,13 @@ class AdminTransactionController extends Controller
      */
     public function index(Request $request)
     {
+        // Recupere les transactions avec pagination et possibilite de filtrer par nom d'utilisateur et type de transaction
         $paginator = Transaction::with('portefeuille.user')
             ->when($request->search, fn($q, $v) => $q->whereHas('portefeuille.user', fn($q) => $q->where('name', 'like', "%{$v}%")->orWhere('username', 'like', "%{$v}%")))
             ->when($request->type, fn($q, $v) => $q->where('type', $v))
             ->orderBy('created_at', 'desc')
             ->paginate(15);
+        // Retourne les transactions avec les informations de pagination
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'transactions' => TransactionResource::collection($paginator->items()),
             'meta' => [
