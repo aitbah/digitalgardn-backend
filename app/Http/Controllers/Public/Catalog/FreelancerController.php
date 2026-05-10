@@ -95,7 +95,7 @@ class FreelancerController extends Controller
             return ApiResponse::send(ApiCodes::NOT_FOUND, 404);
         }
         // Recuperer les avis avec le client associe, du plus recent au plus ancien
-        $paginator = $user->avis()->with('client')->latest('created_at')->paginate(10);
+        $paginator = $user->avis()->with('client')->latest('created_at')->paginate(3);
         // Retourner les avis avec les details du client
         return ApiResponse::send(ApiCodes::SUCCESS, 200, [
             'avis' => AvisResource::collection($paginator->items()),
