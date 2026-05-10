@@ -7,25 +7,23 @@ use App\Models\Commande;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeder : cree des avis sur les commandes terminees
+ * Seeder : cree des avis uniquement sur les commandes terminees
  */
 class AvisSeeder extends Seeder
 {
     public function run(): void
     {
-        $commandes = Commande::where('statut', 'terminee')->get();
-
-        foreach ($commandes as $commande) {
-            // Certaines commandes terminees n'ont pas d'avis
-            if (rand(0, 10) < 3) {
-                continue;
-            }
-            Avis::factory()->create([
-                'commande_id' => $commande->id,
-                'client_id' => $commande->client_id,
-                'freelance_id' => $commande->freelance_id,
-                'service_id' => $commande->service_id,
-            ]);
-        }
+        Commande::where('statut', 'terminee')->get()->each(function (Commande $commande) {
+            Avis::updateOrCreate(
+                ['commande_id' => $commande->id],
+                [
+                    'client_id' => $commande->client_id,
+                    'freelance_id' => $commande->freelance_id,
+                    'service_id' => $commande->service_id,
+                    'note' => fake()->randomElement([3, 4, 4, 5, 5, 5]),
+                    'commentaire' => fake()->optional(0.9)->paragraph(),
+                ]
+            );
+        });
     }
 }

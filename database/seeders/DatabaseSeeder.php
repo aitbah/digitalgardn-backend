@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             TransactionSeeder::class,
             CommandeSeeder::class,
             AvisSeeder::class,
+            ServiceStatsSeeder::class,
         ]);
     }
 }
