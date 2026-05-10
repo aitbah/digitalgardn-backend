@@ -13,11 +13,18 @@ class ServiceFichierSeeder extends Seeder
      */
     public function run(): void
     {
-        $services = Service::all();
-        foreach ($services as $service) {
-            $count = rand(1, 10);
-            ServiceFichier::factory()->create(['service_id' => $service->id, 'est_principale' => true]);
-            ServiceFichier::factory($count)->create(['service_id' => $service->id]);
-        }
+        Service::all()->each(function (Service $service) {
+            $count = fake()->numberBetween(1, 4);
+
+            for ($i = 0; $i < $count; $i++) {
+                ServiceFichier::create([
+                    'service_id' => $service->id,
+                    'chemin' => '',
+                    'type' => 'image',
+                    'ordre' => $i,
+                    'est_principale' => $i === 0,
+                ]);
+            }
+        });
     }
 }
