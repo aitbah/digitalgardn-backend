@@ -27,6 +27,7 @@ class UserResource extends JsonResource
             'status' => $this->status,
             'derniere_activite' => $this->derniere_activite,
             'onboarding_termine' => $this->onboarding_termine,
+            'avatar' => $this->avatar,
             'avatar_url' => $this->avatar_url,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
