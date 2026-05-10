@@ -65,6 +65,19 @@ Route::prefix('portefeuille')
     });
 
 /**
+ * Routes liees aux avis recus par le freelance connecte
+ */
+Route::prefix('avis')
+    ->middleware(['role:' . UserRoleState::FREELANCE, 'status'])
+    ->controller(AvisController::class)
+    ->group(function () {
+        // Liste les avis recus par le freelance connecte
+        Route::get('/', 'index');
+        // Supprime un avis recu par le freelance connecte
+        Route::delete('{avis}', 'destroy');
+    });
+
+/**
  * Routes liees aux commandes de l'utilisateur connecte
  * Reservees aux clients/freelances actifs, interdites aux admins
  */
