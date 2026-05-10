@@ -13,9 +13,29 @@ class ProfilSeeder extends Seeder
      */
     public function run(): void
     {
-        $freelances = User::where('role', 'freelance')->get();
-        foreach ($freelances as $freelance) {
-            Profil::factory()->create(['user_id' => $freelance->id]);
-        }
+        User::all()->each(function (User $user) {
+            $isFreelance = $user->role === 'freelance';
+
+            Profil::create([
+                'user_id' => $user->id,
+                'titre' => $isFreelance ? fake()->randomElement([
+                    'Developpeur full stack',
+                    'Designer UI/UX',
+                    'Consultant marketing digital',
+                    'Redacteur web SEO',
+                    'Monteur video',
+                    'Specialiste data et automatisation',
+                    'Assistant virtuel',
+                ]) : fake()->randomElement([
+                    'Client startup',
+                    'Responsable marketing',
+                    'Entrepreneur digital',
+                    'Chef de projet',
+                    'Createur de contenu',
+                ]),
+                'biographie' => fake()->paragraphs($isFreelance ? 3 : 2, true),
+                'site_web' => fake()->boolean($isFreelance ? 65 : 35) ? fake()->url() : null,
+            ]);
+        });
     }
 }
