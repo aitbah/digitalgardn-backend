@@ -28,7 +28,7 @@ class StoreServiceRequest extends FormRequest
         return [
             'titre' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'min:150', 'max:600'],
-            'prix_base' => ['required', 'numeric', 'min:0'],
+            'prix_base' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'delai_livraison' => ['required', 'integer', 'min:1'],
             'revisions' => ['nullable', 'integer', 'min:0'],
         ];
