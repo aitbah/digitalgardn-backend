@@ -14,12 +14,12 @@ class ServiceFichierSeeder extends Seeder
     public function run(): void
     {
         Service::all()->each(function (Service $service) {
-            $count = fake()->numberBetween(1, 4);
+            $count = fake()->numberBetween(5, 10);
 
             for ($i = 0; $i < $count; $i++) {
                 ServiceFichier::create([
                     'service_id' => $service->id,
-                    'chemin' => '',
+                    'chemin' => SeedImageGenerator::serviceImage($service->titre),
                     'type' => 'image',
                     'ordre' => $i,
                     'est_principale' => $i === 0,
