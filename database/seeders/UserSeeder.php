@@ -30,13 +30,13 @@ class UserSeeder extends Seeder
         ]));
 
         $users->push(User::create([
-            'name' => 'freelance',
-            'username' => 'freelance',
-            'email' => 'freelance@gmail.com',
+            'name' => 'aitbah',
+            'username' => 'aitbah',
+            'email' => 'aitbah@gmail.com',
             'role' => 'freelance',
             'status' => 'actif',
             'password' => 'freelancefreelance',
-            'avatar' => SeedImageGenerator::avatar('freelance'),
+            'avatar' => SeedImageGenerator::avatar('aitbah'),
             'derniere_activite' => now()->subMinutes(10),
             'onboarding_termine' => true,
         ]));
