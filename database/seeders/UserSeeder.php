@@ -24,7 +24,7 @@ class UserSeeder extends Seeder
             'role' => 'admin',
             'status' => 'actif',
             'password' => 'digitalgardn',
-            'avatar' => '',
+            'avatar' => SeedImageGenerator::avatar('yaaza'),
             'derniere_activite' => now(),
             'onboarding_termine' => true,
         ]));
@@ -36,7 +36,7 @@ class UserSeeder extends Seeder
             'role' => 'freelance',
             'status' => 'actif',
             'password' => 'freelancefreelance',
-            'avatar' => '',
+            'avatar' => SeedImageGenerator::avatar('freelance'),
             'derniere_activite' => now()->subMinutes(10),
             'onboarding_termine' => true,
         ]));
@@ -48,7 +48,7 @@ class UserSeeder extends Seeder
             'role' => 'client',
             'status' => 'actif',
             'password' => 'clientclient',
-            'avatar' => '',
+            'avatar' => SeedImageGenerator::avatar('client'),
             'derniere_activite' => now()->subMinutes(10),
             'onboarding_termine' => true,
         ]));
@@ -86,8 +86,8 @@ class UserSeeder extends Seeder
             'email' => "{$username}@example.com",
             'role' => $role,
             'status' => fake()->randomElement(['actif', 'actif', 'actif', 'actif', 'inactif']),
-            'password' => 'password',
-            'avatar' => '',
+            'password' => 'yaazayaaza',
+            'avatar' => SeedImageGenerator::avatar($username),
             'derniere_activite' => Carbon::now()->subHours(fake()->numberBetween(1, 240)),
             'onboarding_termine' => $role === 'freelance' ? true : fake()->boolean(90),
             'created_at' => $createdAt,
