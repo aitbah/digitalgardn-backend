@@ -202,6 +202,15 @@ class AccountController extends Controller
         if ($user->role === UserRoleState::ADMIN) {
             return ApiResponse::send(ApiCodes::FORBIDDEN, 403);
         }
+        // Recupere le portefeuille
+        $portefeuille = $user->portefeuille;
+        // Si le portefeuille existe et que le solde est superieur a 0, on refuse la suppression sinon supprimer le portefeuille
+        if ($portefeuille) {
+            if ($portefeuille->total_balance > 0) {
+                return ApiResponse::send(ApiCodes::BAD_REQUEST, 400);
+            }
+            $portefeuille->delete();
+        }
         // Supprime le compte de l'utilisateur
         $user->delete();
         // Retourne une reponse succes
