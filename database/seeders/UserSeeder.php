@@ -35,7 +35,7 @@ class UserSeeder extends Seeder
             'email' => 'aitbah@gmail.com',
             'role' => 'freelance',
             'status' => 'actif',
-            'password' => 'freelancefreelance',
+            'password' => 'aitbahaitbah',
             'avatar' => SeedImageGenerator::avatar('aitbah'),
             'derniere_activite' => now()->subMinutes(10),
             'onboarding_termine' => true,
