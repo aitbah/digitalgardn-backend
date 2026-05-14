@@ -65,6 +65,9 @@ Backend de l'application Digitalgardn, une plateforme de mise en relation entre 
     - Relations User et Service vers les avis.
     - Route publique pour consulter les avis d'un service.
     - Exposition du nombre d'avis et des ventes dans la resource Service.
+    - Liste et suppression des avis recus par le freelance connecte.
+    - Pagination des avis sur les pages de services et profils freelances.
+    - Recalcul automatique des statistiques d'avis des services apres creation ou suppression.
 
 - ✅ **Profils Freelances Publics**
     - FreelancerController et FreelancerResource pour la page publique d'un freelance.
@@ -77,6 +80,7 @@ Backend de l'application Digitalgardn, une plateforme de mise en relation entre 
     - Trait HasSlug pour la generation automatique de slug sur Categorie et Competence.
     - Reorganisation de la structure des routes par domaine (auth, account, freelance/, public/, admin/).
     - Reorganisation des controllers par domaine (freelance/, admin/).
+    - Simplification des imports de routes publiques et suppression des anciens fichiers de routes inutilises.
 
 - ✅ **Espace Administration**
     - AdminStatsController : Statistiques globales (utilisateurs, services, commandes).
@@ -91,6 +95,8 @@ Backend de l'application Digitalgardn, une plateforme de mise en relation entre 
     - Filtres `search`, `statut`, `status`, `role`, `type` et pagination dans les listes admin.
     - Seeder du compte administrateur initial.
     - Protection des routes via middleware `role:admin`.
+    - Tri des utilisateurs par derniere activite et nombre de jours d'inactivite.
+    - Activite recente admin enrichie avec les avis.
 
 - ✅ **Catalogue Public Enrichi**
     - Endpoints show par slug pour categories et competences.
@@ -98,6 +104,7 @@ Backend de l'application Digitalgardn, une plateforme de mise en relation entre 
     - Pagination des services et avis sur les profils freelances publics.
     - Parametre `limit` optionnel sur categories, competences, services et freelances.
     - Filtrage des services publics par categorie, competence et langue.
+    - Tri ameliore des services publics et pagination des avis associes.
 
 - ✅ **Gestion des Langues**
     - Tables `langues` et `langue_user` avec modele Langue.
@@ -114,6 +121,7 @@ Backend de l'application Digitalgardn, une plateforme de mise en relation entre 
     - Ajout du type de transaction `commission`.
     - Deblocage des gains freelance et commission plateforme lors de la finalisation d'une commande.
     - Remboursement client et annulation des montants en attente lors d'une commande annulee.
+    - Exposition du marqueur `is_platform_owner` dans les transactions.
 
 - ✅ **Fichiers, Images et Stockage**
     - Upload multipart des icones categories et competences avec validation fichier.
@@ -139,6 +147,8 @@ Backend de l'application Digitalgardn, une plateforme de mise en relation entre 
     - Donnees de demo plus volumineuses pour alimenter les dashboards et la pagination.
     - Commandes seed avec conversations, messages et transactions associees.
     - Utilisation de `OWNER_EMAIL` dans UserSeeder pour l'administrateur proprietaire.
+    - Generation automatique d'images de demonstration via SeedImageGenerator pour categories, competences, services et avatars.
+    - Seeders reorganises pour produire des utilisateurs, profils, services, commandes, avis et transactions plus coherents.
 
 ---
 
@@ -151,12 +161,13 @@ Suivez ces etapes pour configurer et lancer le projet sur votre machine locale.
 ```bash
 git clone https://github.com/yi3za/digitalgardn-backend.git
 cd digitalgardn-backend
-composer install
 copy .env.example .env
+composer install
 php artisan key:generate
-php artisan migrate
 php artisan storage:link
-php artisan serve
+php artisan migrate
+php artisan db:seed
+php artisan ser
 ```
 
 **Demarrer le serveur WebSocket (Reverb)**
@@ -202,6 +213,13 @@ Reverb est la couche WebSocket temps reel globale du projet, et ne se limite pas
 - `PATCH /api/me/profil` - Mettre a jour le profil
 - `POST /api/me/profil/competences` - Synchroniser les competences
 - `PUT /api/me/profil/langues` - Synchroniser les langues
+
+### Dashboard Freelance
+
+- `GET /api/me/dashboard/stats` - Recuperer les statistiques du freelance
+- `GET /api/me/dashboard/commandes-recentes` - Recuperer les commandes recentes
+- `GET /api/me/dashboard/avis-recentes` - Recuperer les avis recents
+- `GET /api/me/dashboard/revenus-mensuels` - Recuperer les revenus mensuels
 
 ### Services (Freelance)
 
@@ -251,6 +269,11 @@ Reverb est la couche WebSocket temps reel globale du projet, et ne se limite pas
 - `GET /api/me/commandes/{commande}` - Consulter une commande
 - `PATCH /api/me/commandes/{commande}/status` - Mettre a jour le statut d'une commande
 - `POST /api/me/commandes/{commande}/avis` - Creer un avis pour une commande
+
+### Avis Freelance
+
+- `GET /api/me/avis` - Lister les avis recus par le freelance connecte
+- `DELETE /api/me/avis/{avis}` - Supprimer un avis recu par le freelance connecte
 
 ### Administration
 
