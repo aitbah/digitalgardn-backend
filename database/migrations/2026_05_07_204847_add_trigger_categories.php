@@ -10,14 +10,14 @@ return new class extends Migration {
     public function up(): void
     {
         DB::unprepared("DROP TRIGGER IF EXISTS auto_deactivate_new_parent_categories;");
-        DB::unprepared("
-            CREATE TRIGGER auto_deactivate_new_parent_categories BEFORE INSERT ON categories
-            FOR EACH ROW BEGIN
-                IF NEW.parent_id IS NULL THEN
-                    SET NEW.est_active = 0;
-                END IF;
-            END
-        ");
+        // DB::unprepared("
+        //     CREATE TRIGGER auto_deactivate_new_parent_categories BEFORE INSERT ON categories
+        //     FOR EACH ROW BEGIN
+        //         IF NEW.parent_id IS NULL THEN
+        //             SET NEW.est_active = 0;
+        //         END IF;
+        //     END
+        // ");
     }
     /**
      * Supprime le trigger cree lors de la migration
